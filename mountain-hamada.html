@@ -1,0 +1,2167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mountain Hamada: The 8-Year Countdown</title>
+<meta name="description" content="A fictional animated disaster documentary told as breaking news. Everything in it is invented.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Mountain Hamada: broadcast look. Black and charcoal ground, deep red for news graphics,
+   orange for fire, radioactive green for readings. */
+:root {
+  --black: #050506;
+  --char: #121418;
+  --char2: #1b1e24;
+  --red: #c4141c;
+  --red-hot: #ff3b2e;
+  --orange: #ff7a1f;
+  --green: #7dff5a;
+  --amber: #ffcf4a;
+  --text: #f1f3f5;
+  --muted: #98a2ad;
+  --line: rgba(255, 255, 255, 0.16);
+  --display: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --u: clamp(9px, min(1.75vh, 1.7vw), 19px);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--black); color: var(--text); font-family: var(--body); overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+.stage { position: fixed; inset: 0; overflow: hidden; background: #000; touch-action: manipulation; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.grade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.45) 100%); }
+
+/* ---- broadcast graphics ---- */
+.hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--display); text-transform: uppercase; transition: opacity 0.5s; }
+.stage.clean .banner, .stage.clean .lower, .stage.clean .ticker, .stage.clean .live, .stage.clean .clock, .stage.clean .bug { opacity: 0; }
+.bug { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); display: flex; align-items: stretch; height: calc(var(--u) * 2.3); transition: opacity 0.5s; }
+.bug-mark { background: var(--red); color: #fff; font-weight: 700; font-size: calc(var(--u) * 1.4); letter-spacing: 0.08em; padding: 0 calc(var(--u) * 0.7); display: grid; place-items: center; }
+.bug-name { background: rgba(10, 10, 12, 0.78); font-weight: 600; font-size: calc(var(--u) * 1.15); letter-spacing: 0.14em; padding: 0 calc(var(--u) * 0.8); display: grid; place-items: center; }
+.clock { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + var(--u) * 2.7); right: max(14px, env(safe-area-inset-right)); font-family: var(--mono); font-size: calc(var(--u) * 1.05); letter-spacing: 0.1em; color: #d8dde2; text-shadow: 0 1px 4px #000; transition: opacity 0.5s; }
+.live { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + var(--u) * 2.6); left: max(14px, env(safe-area-inset-left)); display: flex; align-items: center; gap: calc(var(--u) * 0.5); font-weight: 700; font-size: calc(var(--u) * 1.3); letter-spacing: 0.16em; background: var(--red); padding: calc(var(--u) * 0.15) calc(var(--u) * 0.8); transition: opacity 0.5s; }
+.live i { width: calc(var(--u) * 0.7); height: calc(var(--u) * 0.7); border-radius: 50%; background: #fff; animation: blink 1.3s ease-in-out infinite; }
+.live.arch { background: #3a3128; color: #f0d9b5; }
+.live.arch i { background: #f0d9b5; }
+.fiction { position: absolute; z-index: 6; top: max(10px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); font-family: var(--mono); font-size: calc(var(--u) * 0.95); letter-spacing: 0.1em; color: var(--amber); border: 1px solid var(--amber); background: rgba(0, 0, 0, 0.6); padding: calc(var(--u) * 0.2) calc(var(--u) * 0.7); pointer-events: none; }
+.banner { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 2.9); height: calc(var(--u) * 3.1); display: flex; align-items: stretch; transform: translateX(-102%); opacity: 0; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s; }
+.banner.show { transform: none; opacity: 1; }
+.banner-tag { background: var(--red); color: #fff; font-weight: 700; font-size: calc(var(--u) * 1.6); letter-spacing: 0.1em; padding: 0 calc(var(--u) * 1.2) 0 max(14px, env(safe-area-inset-left)); display: grid; place-items: center; white-space: nowrap; }
+.banner-text { flex: 1; min-width: 0; background: rgba(12, 12, 14, 0.9); font-weight: 600; font-size: calc(var(--u) * 1.8); letter-spacing: 0.05em; padding: 0 calc(var(--u) * 1.2); display: flex; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-top: 2px solid var(--red-hot); }
+.lower { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: calc(var(--u) * 6.4); display: grid; transform: translateX(-120%); opacity: 0; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s; max-width: 70vw; }
+.lower.show { transform: none; opacity: 1; }
+.lower-a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fff; color: #0b0c0e; font-weight: 700; font-size: calc(var(--u) * 1.7); letter-spacing: 0.06em; padding: calc(var(--u) * 0.2) calc(var(--u) * 0.9); }
+.lower-b { background: rgba(12, 12, 14, 0.88); color: #e6e9ec; font-weight: 500; font-size: calc(var(--u) * 1.2); letter-spacing: 0.14em; padding: calc(var(--u) * 0.2) calc(var(--u) * 0.9); border-left: 4px solid var(--red-hot); }
+.ticker { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 2.9); background: #0a0a0c; border-top: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; transition: opacity 0.5s; }
+.ticker-track { display: inline-flex; white-space: nowrap; font-weight: 600; font-size: calc(var(--u) * 1.35); letter-spacing: 0.12em; color: #e7eaee; animation: crawl 48s linear infinite; will-change: transform; }
+.ticker-track span { padding-right: calc(var(--u) * 2.4); }
+.ticker-track span::before { content: '\25C6'; color: var(--red-hot); margin-right: calc(var(--u) * 1.2); }
+
+.subs { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--u) * 10.6); width: min(920px, 90vw); text-align: center; font-family: var(--body); font-weight: 500; font-size: clamp(14px, min(2.7vh, 3.2vw), 28px); line-height: 1.35; text-shadow: 0 1px 3px #000, 0 0 10px #000; pointer-events: none; }
+.subs.off { display: none; }
+.subs .who { display: block; font-family: var(--mono); font-size: 0.55em; letter-spacing: 0.16em; color: var(--amber); margin-bottom: 0.3em; text-transform: uppercase; }
+.subs .line { display: inline; background: rgba(0, 0, 0, 0.62); padding: 0.12em 0.5em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.subs .w { opacity: 0.5; transition: opacity 0.15s; }
+.subs .w.on { opacity: 1; }
+.subs .miss { display: block; margin-top: 0.4em; font-size: 0.6em; color: #ffb27a; }
+
+.card { position: absolute; left: 0; right: 0; top: 24%; text-align: center; padding: 0 6vw; font-family: var(--display); font-weight: 700; font-size: clamp(34px, 9vw, 128px); line-height: 0.98; letter-spacing: 0.02em; text-transform: uppercase; text-shadow: 0 0 40px rgba(255, 59, 46, 0.55), 0 4px 20px #000; opacity: 0; transform: scale(1.06); transition: opacity 0.8s, transform 4s ease-out; pointer-events: none; text-wrap: balance; }
+.card.show { opacity: 1; transform: scale(1); }
+.countdown { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + var(--u) * 5.4); left: 50%; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+.countdown.show { opacity: 1; }
+.cd-label { font-family: var(--display); font-weight: 600; letter-spacing: 0.3em; font-size: calc(var(--u) * 1.3); color: var(--red-hot); margin-bottom: calc(var(--u) * 0.3); }
+.cd-row { display: flex; gap: calc(var(--u) * 1.4); font-family: var(--mono); }
+.cd-row div { display: grid; min-width: calc(var(--u) * 3.4); }
+.cd-row b { font-weight: 500; font-size: calc(var(--u) * 3.6); line-height: 1; color: #fff; text-shadow: 0 0 18px rgba(255, 59, 46, 0.8); font-variant-numeric: tabular-nums; }
+.cd-row small { font-size: calc(var(--u) * 0.85); letter-spacing: 0.18em; color: var(--muted); margin-top: 4px; }
+.countdown.glitch b { animation: glitch 0.25s steps(2) 1; }
+.chapter-title { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: calc(var(--u) * 0.6); background: rgba(0, 0, 0, 0.82); opacity: 0; pointer-events: none; transition: opacity 0.7s; padding: 0 6vw; }
+.chapter-title.show { opacity: 1; }
+.chapter-title small { font-family: var(--mono); letter-spacing: 0.32em; color: var(--orange); font-size: calc(var(--u) * 1.3); }
+.chapter-title h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(34px, 8vw, 110px); letter-spacing: 0.04em; line-height: 1; text-wrap: balance; }
+.chapter-title span { font-family: var(--display); font-weight: 500; letter-spacing: 0.4em; font-size: calc(var(--u) * 1.8); color: var(--red-hot); }
+.chapter-title { z-index: 3; }
+.fade { z-index: 2; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.8s; }
+.fade.on { opacity: 1; }
+.tip { position: absolute; z-index: 8; width: min(280px, 70vw); background: rgba(8, 10, 12, 0.94); border: 1px solid var(--line); border-left: 4px solid var(--orange); padding: 10px 12px; font-size: 13px; line-height: 1.4; pointer-events: none; }
+.tip b { display: block; font-family: var(--display); font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
+.tip em { font-style: normal; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--amber); }
+
+/* ---- controls ---- */
+.controls { position: absolute; z-index: 7; left: 0; right: 0; bottom: 0; padding: 26px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: linear-gradient(to top, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0)); transition: opacity 0.4s, transform 0.4s; }
+.stage.idle .controls { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.bar { position: relative; height: 8px; background: rgba(255, 255, 255, 0.18); margin-bottom: 12px; cursor: pointer; }
+.bar::before { content: ''; position: absolute; inset: -10px 0; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--red-hot); }
+.bar span { position: absolute; inset: 0; }
+.bar span b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #000; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.grow { flex: 1; }
+.btn { appearance: none; background: rgba(20, 22, 26, 0.85); border: 1px solid var(--line); color: var(--text); padding: 8px 11px; min-height: 42px; border-radius: 3px; cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: 0.08em; text-transform: uppercase; }
+.btn:hover { border-color: #fff; }
+.btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.btn.toggle[aria-pressed='true'] { background: var(--red); border-color: var(--red-hot); }
+.btn.big { font-size: 22px; padding: 14px 26px; background: var(--red); border-color: var(--red-hot); }
+.btn.big.ghost { background: transparent; border-color: var(--line); }
+.vol { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.vol input { width: 72px; accent-color: var(--red-hot); }
+.menu { position: absolute; z-index: 9; left: max(14px, env(safe-area-inset-left)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 104px); width: min(420px, 90vw); background: rgba(10, 11, 13, 0.97); border: 1px solid var(--line); display: grid; }
+.menu button { text-align: left; padding: 12px 14px; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 19px; letter-spacing: 0.08em; text-transform: uppercase; display: flex; gap: 12px; }
+.menu button small { font-family: var(--mono); font-size: 12px; color: var(--orange); letter-spacing: 0.1em; min-width: 3.4em; padding-top: 4px; }
+.menu button:hover, .menu button.cur { background: var(--char2); }
+.menu button.cur { border-left: 4px solid var(--red-hot); }
+
+/* ---- title, end and panel screens ---- */
+.overlay { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; overflow-y: auto; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: radial-gradient(ellipse at 50% 120%, rgba(196, 20, 28, 0.5), transparent 60%), radial-gradient(ellipse at 50% 100%, rgba(255, 122, 31, 0.18), transparent 70%), #050506; }
+.intro-inner { max-width: 760px; text-align: center; display: grid; gap: 14px; justify-items: center; }
+.kicker { margin: 0; font-family: var(--mono); letter-spacing: 0.3em; font-size: 13px; color: var(--orange); }
+h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(52px, min(14vw, 24vh), 190px); line-height: 0.86; letter-spacing: 0.02em; background: linear-gradient(#fff 20%, #ffb27a 60%, #ff3b2e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(20px, 3.4vw, 34px); letter-spacing: 0.4em; color: var(--red-hot); }
+.disc { margin: 6px 0 0; max-width: 560px; color: #c5cbd2; line-height: 1.5; }
+.check { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.check .ok { color: var(--green); }
+.check .no { color: #ffb27a; }
+.intro-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 10px; }
+.fine { margin: 0; font-size: 13px; color: var(--muted); }
+.end-big { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(56px, 15vw, 170px); line-height: 0.88; color: var(--red-hot); text-shadow: 0 0 60px rgba(255, 59, 46, 0.55); animation: pulse 2.4s ease-in-out infinite; }
+.overlay.end { background: radial-gradient(ellipse at 50% 120%, rgba(196, 20, 28, 0.45), transparent 60%), rgba(5, 5, 6, 0.78); }
+.panel { align-items: start; background: rgba(5, 5, 6, 0.97); }
+.panel-inner { width: min(780px, 100%); margin: 0 auto; display: grid; gap: 12px; padding-bottom: 40px; }
+.panel header { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; background: #050506; padding: 6px 0 10px; z-index: 2; }
+.panel h2 { margin: 0; font-family: var(--display); font-size: 34px; letter-spacing: 0.06em; text-transform: uppercase; }
+.panel h3 { margin: 14px 0 0; font-family: var(--display); font-size: 22px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); }
+.note { margin: 0; color: #b4bcc4; font-size: 14px; line-height: 1.5; }
+.note.warn { color: #ffb27a; }
+.rows { display: grid; gap: 8px; }
+.rowc { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto; gap: 8px 12px; align-items: center; background: var(--char); border: 1px solid var(--line); padding: 10px 12px; }
+.rowc .nm { font-weight: 600; }
+.rowc .nm small { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--muted); margin-top: 2px; text-transform: none; font-weight: 400; }
+.chip { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; padding: 2px 7px; border: 1px solid currentColor; display: inline-block; margin-top: 4px; }
+.chip.ok { color: var(--green); }
+.chip.no { color: #ffb27a; }
+.rowc select, .rowc input[type='file'] { width: 100%; min-width: 0; background: var(--black); color: var(--text); border: 1px solid var(--line); padding: 9px; font: inherit; font-size: 14px; }
+.rowc .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.rowc .btn { min-height: 38px; font-size: 15px; padding: 6px 12px; }
+.multi { display: grid; gap: 6px; font-size: 14px; color: #c5cbd2; }
+.multi input { color: var(--text); }
+@media (max-width: 640px) {
+  .rowc { grid-template-columns: 1fr; }
+  .bug-name, .clock, .lower, .vol span { display: none; }
+  .vol input { width: 56px; }
+  .btn { font-size: 14px; padding: 6px 8px; min-height: 36px; }
+  .subs { bottom: calc(var(--u) * 7); }
+  .fiction { font-size: 9px; }
+}
+
+@keyframes crawl { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.78; } }
+@keyframes glitch { 0% { transform: translateX(-3px); } 50% { transform: translateX(3px); opacity: 0.6; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation-duration: 120s; }
+  .end-big, .live i { animation: none; }
+}
+
+</style>
+</head>
+<body>
+<main id="stage" class="stage">
+  <canvas id="view" aria-label="Animated scene"></canvas>
+  <div class="grade" aria-hidden="true"></div>
+
+  <!-- broadcast graphics -->
+  <div id="hud" class="hud" aria-hidden="true">
+    <div class="bug"><span class="bug-mark">KWN</span><span class="bug-name">KESTREL WORLD NEWS</span></div>
+    <div class="live" id="live"><i></i><span id="liveText">LIVE</span></div>
+    <div class="clock" id="clock">2026</div>
+    <div class="banner" id="banner"><span class="banner-tag" id="bannerTag">BREAKING NEWS</span><span class="banner-text" id="bannerText"></span></div>
+    <div class="lower" id="lower"><span class="lower-a" id="lowerA"></span><span class="lower-b" id="lowerB"></span></div>
+    <div class="ticker" id="ticker"><div class="ticker-track" id="tickerTrack"></div></div>
+  </div>
+  <div class="fiction" id="fiction">FICTION. NOT REAL NEWS.</div>
+
+  <div class="card" id="card" aria-hidden="true"></div>
+  <div class="countdown" id="countdown" aria-hidden="true">
+    <div class="cd-label">TIME REMAINING</div>
+    <div class="cd-row"><div><b id="cdY">08</b><small>YEARS</small></div><div><b id="cdD">000</b><small>DAYS</small></div><div><b id="cdH">00</b><small>HRS</small></div><div><b id="cdM">00</b><small>MIN</small></div><div><b id="cdS">00</b><small>SEC</small></div></div>
+  </div>
+  <div class="subs" id="subs" role="status" aria-live="polite"></div>
+  <div class="chapter-title" id="chTitle" aria-hidden="true"><small id="chNum"></small><h2 id="chName"></h2><span id="chYear"></span></div>
+  <div class="fade" id="fade"></div>
+  <div class="tip" id="tip" hidden></div>
+
+  <!-- controls -->
+  <div class="controls" id="controls">
+    <div class="bar" id="bar" role="progressbar" aria-label="Story progress" aria-valuemin="0" aria-valuemax="100"><i id="barFill"></i><span id="barMarks"></span></div>
+    <div class="row">
+      <button class="btn" id="bPlay" type="button" aria-label="Play">Play</button>
+      <button class="btn" id="bPrev" type="button" aria-label="Previous chapter">Prev</button>
+      <button class="btn" id="bNext" type="button" aria-label="Next chapter">Next</button>
+      <button class="btn" id="bChapters" type="button" aria-haspopup="true">Chapters</button>
+      <span class="grow"></span>
+      <label class="vol"><span>Voice</span><input id="volVoice" type="range" min="0" max="1" step="0.05" value="1" aria-label="Narration volume"></label>
+      <label class="vol"><span>Effects</span><input id="volFx" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Sound effects volume"></label>
+      <button class="btn toggle" id="bCC" type="button" aria-pressed="true">Captions</button>
+      <button class="btn" id="bMap" type="button">Map</button>
+      <button class="btn" id="bVoices" type="button">Voices</button>
+      <button class="btn" id="bFull" type="button">Fullscreen</button>
+    </div>
+  </div>
+
+  <nav class="menu" id="menu" hidden aria-label="Chapters"></nav>
+</main>
+
+<!-- title screen -->
+<section class="overlay" id="intro">
+  <div class="intro-inner">
+    <p class="kicker">A FICTIONAL DISASTER DOCUMENTARY</p>
+    <h1>MOUNTAIN<br>HAMADA</h1>
+    <p class="sub">THE 8-YEAR COUNTDOWN</p>
+    <p class="disc">This is a work of fiction. The mountain, the cities, the people and the news network are all invented. Nothing here is a real broadcast or a real alert.</p>
+    <ul class="check" id="introCheck"></ul>
+    <div class="intro-actions">
+      <button class="btn big" id="bBegin" type="button">Begin broadcast</button>
+      <button class="btn big ghost" id="bIntroVoices" type="button">Voices and import</button>
+    </div>
+    <p class="fine">Best with sound on. On iPad, check that the side switch or Control Center is not muting sound effects.</p>
+  </div>
+</section>
+
+<!-- end screen -->
+<section class="overlay end" id="end" hidden>
+  <div class="intro-inner">
+    <p class="kicker">A WORK OF FICTION</p>
+    <h2 class="end-big">8 YEARS<br>REMAINING.</h2>
+    <div class="intro-actions">
+      <button class="btn big" id="bReplay" type="button">Replay story</button>
+      <button class="btn big ghost" id="bEndMap" type="button">Explore the map</button>
+    </div>
+  </div>
+</section>
+
+<!-- voices and import -->
+<section class="overlay panel" id="panel" hidden aria-labelledby="panelTitle">
+  <div class="panel-inner">
+    <header><h2 id="panelTitle">Voices and import</h2><button class="btn" id="bPanelClose" type="button">Close</button></header>
+    <p class="note" id="panelWarn" hidden></p>
+    <h3>Your chosen voices</h3>
+    <p class="note">These four voices are read from this device. Nothing else is used in their place. If one is missing, its lines show as subtitles only until you pick a voice yourself.</p>
+    <div id="castRows" class="rows"></div>
+    <h3>Your own voice</h3>
+    <p class="note">Record these lines with Voice Memos or any recorder and import the files. On iPad, open the recording in Voice Memos, tap Share, then Save to Files, and pick it here. They stay on this device. If a line has no recording, the screen shows it as text and the story waits a few seconds.</p>
+    <div id="clipRows" class="rows"></div>
+    <label class="multi">Pick all four files at once (they are matched in filename order)<input id="clipMulti" type="file" accept="audio/*" multiple></label>
+    <p class="note" id="clipMsg" role="status"></p>
+  </div>
+</section>
+
+<script>
+/* sfx.js — all sound design is synthesized with Web Audio, so no audio files and no outside services.
+   Layers (drone, rumble, tension, siren, wind) fade in and out per scene. Cues are one-shot hits. */
+(function (global) {
+  'use strict';
+
+  var ctx = null, master, narGain, fxGain, duck, comp, noiseBuf, brownBuf;
+  var vols = { narration: 1, effects: 0.8 };
+  var layers = {};
+  var state = { geiger: 0, pulse: 0 };
+  var pulseTimer = null, geigerTimer = null, muted = false;
+
+  function g(v) { var n = ctx.createGain(); n.gain.value = v; return n; }
+  function osc(type, f) { var o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; }
+  function filt(type, f, q) { var n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; if (q) n.Q.value = q; return n; }
+  function lfo(rate, depth, param) { var o = osc('sine', rate), d = g(depth); o.connect(d); d.connect(param); }
+  function loopNoise(buf) { var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
+
+  function makeNoise(seconds, brown) {
+    var n = Math.floor(ctx.sampleRate * seconds), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0), last = 0;
+    for (var i = 0; i < n; i++) {
+      var w = Math.random() * 2 - 1;
+      if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else { d[i] = w; }
+    }
+    return b;
+  }
+
+  function buildLayers() {
+    // Drone: two detuned saws and a sub sine, slowly breathing
+    var drone = g(0), lp = filt('lowpass', 170, 0.7);
+    osc('sawtooth', 41).connect(lp); osc('sawtooth', 41.7).connect(lp); lp.connect(drone);
+    osc('sine', 27.5).connect(drone);
+    lfo(0.06, 55, lp.frequency);
+    drone.connect(fxGain); layers.drone = { g: drone, max: 0.5 };
+
+    // Rumble: brown noise through a low filter that wobbles
+    var rum = g(0), rlp = filt('lowpass', 110, 0.9);
+    loopNoise(brownBuf).connect(rlp); rlp.connect(rum);
+    lfo(0.4, 35, rlp.frequency);
+    rum.connect(fxGain); layers.rumble = { g: rum, max: 1.4 };
+
+    // Tension: two notes a semitone apart plus a high thin sine
+    var ten = g(0), tlp = filt('lowpass', 1400, 0.5);
+    osc('triangle', 233.1).connect(tlp); osc('triangle', 246.9).connect(tlp); osc('sine', 1318).connect(tlp);
+    lfo(0.11, 0.06, ten.gain);
+    tlp.connect(ten); ten.connect(fxGain); layers.tension = { g: ten, max: 0.16 };
+
+    // Siren: wailing saw through a band-pass
+    var sir = g(0), bp = filt('bandpass', 1000, 0.9), so = osc('sawtooth', 640);
+    lfo(0.33, 230, so.frequency);
+    so.connect(bp); bp.connect(sir); sir.connect(fxGain); layers.siren = { g: sir, max: 0.22 };
+
+    // Wind and ash hiss
+    var wind = g(0), wbp = filt('bandpass', 1300, 0.35);
+    loopNoise(noiseBuf).connect(wbp); wbp.connect(wind);
+    lfo(0.09, 500, wbp.frequency);
+    wind.connect(fxGain); layers.wind = { g: wind, max: 0.12 };
+  }
+
+  function ensure() {
+    if (ctx) return ctx;
+    var AC = global.AudioContext || global.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = g(1); master.connect(ctx.destination);
+    comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(master);
+    duck = g(1); duck.connect(comp);
+    fxGain = g(vols.effects); fxGain.connect(duck);
+    narGain = g(vols.narration); narGain.connect(master);
+    noiseBuf = makeNoise(2, false); brownBuf = makeNoise(4, true);
+    buildLayers();
+    geigerTimer = setInterval(function () {
+      if (!ctx || ctx.state !== 'running' || !state.geiger) return;
+      if (Math.random() < state.geiger * 35 * 0.03) click();
+    }, 30);
+    return ctx;
+  }
+
+  function resume() { if (ctx && ctx.state !== 'running') { try { return ctx.resume(); } catch (e) {} } return Promise.resolve(); }
+
+  function click() {
+    var t = ctx.currentTime, s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    var hp = filt('highpass', 1800 + Math.random() * 2500), a = g(0);
+    a.gain.setValueAtTime(0.5, t); a.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
+    s.connect(hp); hp.connect(a); a.connect(fxGain); s.start(t, Math.random() * 1.5, 0.02);
+  }
+
+  function thump(v) {
+    if (!ctx) return;
+    var t = ctx.currentTime, o = ctx.createOscillator(), a = g(0);
+    o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.22);
+    a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(v || 0.6, t + 0.012); a.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    o.connect(a); a.connect(fxGain); o.start(t); o.stop(t + 0.42);
+  }
+
+  function boom(v) {
+    if (!ctx) return; v = v || 1;
+    var t = ctx.currentTime, s = ctx.createBufferSource(), lp = filt('lowpass', 900, 0.5), a = g(0);
+    s.buffer = brownBuf;
+    lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(55, t + 3.2);
+    a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(1.2 * v, t + 0.03); a.gain.exponentialRampToValueAtTime(0.0001, t + 3.4);
+    s.connect(lp); lp.connect(a); a.connect(fxGain); s.start(t); s.stop(t + 3.5);
+    var o = ctx.createOscillator(), oa = g(0);
+    o.type = 'sine'; o.frequency.setValueAtTime(64, t); o.frequency.exponentialRampToValueAtTime(22, t + 2.2);
+    oa.gain.setValueAtTime(0.0001, t); oa.gain.exponentialRampToValueAtTime(0.9 * v, t + 0.04); oa.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+    o.connect(oa); oa.connect(fxGain); o.start(t); o.stop(t + 2.5);
+  }
+
+  function whoosh(dur, up) {
+    if (!ctx) return; dur = dur || 0.6;
+    var t = ctx.currentTime, s = ctx.createBufferSource(), bp = filt('bandpass', up ? 300 : 3000, 1.2), a = g(0);
+    s.buffer = noiseBuf; s.loop = true;
+    bp.frequency.setValueAtTime(up ? 300 : 3000, t); bp.frequency.exponentialRampToValueAtTime(up ? 3200 : 300, t + dur);
+    a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(0.35, t + dur * 0.5); a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(bp); bp.connect(a); a.connect(fxGain); s.start(t); s.stop(t + dur + 0.05);
+  }
+
+  function sting() {
+    if (!ctx) return;
+    var t = ctx.currentTime, notes = [392, 523.3, 659.3, 784];
+    notes.forEach(function (f, i) {
+      var o = ctx.createOscillator(), a = g(0), st = t + i * 0.09;
+      o.type = 'triangle'; o.frequency.value = f;
+      a.gain.setValueAtTime(0.0001, st); a.gain.exponentialRampToValueAtTime(0.2, st + 0.02); a.gain.exponentialRampToValueAtTime(0.0001, st + 0.9);
+      o.connect(a); a.connect(fxGain); o.start(st); o.stop(st + 1);
+    });
+    whoosh(0.5, true);
+  }
+
+  // Attention tone made of two plain tones; it does not copy any real alert signal.
+  function alertTone() {
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    for (var i = 0; i < 6; i++) {
+      var o = ctx.createOscillator(), a = g(0), st = t + i * 0.3;
+      o.type = 'square'; o.frequency.value = i % 2 ? 1100 : 700;
+      a.gain.setValueAtTime(0.0001, st); a.gain.exponentialRampToValueAtTime(0.09, st + 0.01); a.gain.setValueAtTime(0.09, st + 0.24); a.gain.exponentialRampToValueAtTime(0.0001, st + 0.28);
+      o.connect(a); a.connect(fxGain); o.start(st); o.stop(st + 0.3);
+    }
+  }
+
+  function riser(dur) {
+    if (!ctx) return; dur = dur || 4;
+    var t = ctx.currentTime, s = ctx.createBufferSource(), hp = filt('highpass', 200, 0.7), a = g(0);
+    s.buffer = noiseBuf; s.loop = true;
+    hp.frequency.setValueAtTime(200, t); hp.frequency.exponentialRampToValueAtTime(5000, t + dur);
+    a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(0.3, t + dur); a.gain.linearRampToValueAtTime(0, t + dur + 0.1);
+    s.connect(hp); hp.connect(a); a.connect(fxGain); s.start(t); s.stop(t + dur + 0.2);
+  }
+
+  function setPulse(bpm) {
+    if (bpm === state.pulse) return;
+    state.pulse = bpm; clearTimeout(pulseTimer);
+    if (!bpm) return;
+    (function beat() {
+      if (state.pulse !== bpm) return;
+      thump(0.55); setTimeout(function () { thump(0.3); }, 190);
+      pulseTimer = setTimeout(beat, 60000 / bpm);
+    })();
+  }
+
+  var cues = { boom: function () { boom(1); }, bigBoom: function () { boom(1.6); }, thump: function () { thump(0.8); },
+    sting: sting, alert: alertTone, whoosh: function () { whoosh(0.7, true); }, riser: function () { riser(5); }, click: click };
+
+  global.Sfx = {
+    ensure: ensure,
+    resume: resume,
+    available: function () { return !!(global.AudioContext || global.webkitAudioContext); },
+    context: function () { return ensure(); },
+    narrationNode: function () { ensure(); return narGain; },
+    apply: function (p, sec) {
+      if (!ensure()) return; p = p || {};
+      ['drone', 'rumble', 'tension', 'siren', 'wind'].forEach(function (k) {
+        layers[k].g.gain.setTargetAtTime((p[k] || 0) * layers[k].max, ctx.currentTime, sec || 1.0);
+      });
+      state.geiger = p.geiger || 0;
+      setPulse(p.pulse || 0);
+    },
+    cue: function (name) { if (ensure() && cues[name]) cues[name](); },
+    duck: function (on) { if (ctx) duck.gain.setTargetAtTime(on ? 0.45 : 1, ctx.currentTime, 0.25); },
+    setVolume: function (kind, v) {
+      vols[kind] = v;
+      if (!ctx) return;
+      if (kind === 'narration') narGain.gain.value = v; else fxGain.gain.value = v;
+    },
+    getVolume: function (kind) { return vols[kind]; },
+    mute: function (on) { muted = on; if (ctx) master.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.05); },
+    silence: function () { if (ctx) { this.apply({}, 0.4); } },
+    stopAll: function () { this.silence(); }
+  };
+})(window);
+
+</script>
+<script>
+/* voices.js — the cast.
+   Only the voices you chose are used: Daniel, Fred, Ralph and Karen from this device, plus your own recorded clips.
+   If a chosen voice is not found on the device, nothing else is substituted. The line shows as subtitles
+   only, and the Voices panel lets you point that role at a voice yourself. */
+(function (global) {
+  'use strict';
+
+  var synth = global.speechSynthesis || null;
+
+  var ROLES = {
+    anchor:   { label: 'Studio anchor',   want: 'Daniel', rate: 0.92, pitch: 1 },
+    reporter: { label: 'Field reporter',  want: 'Karen',  rate: 1.0,  pitch: 1 },
+    archive:  { label: 'Archive and scientists', want: 'Fred', rate: 0.9, pitch: 1 },
+    alert:    { label: 'Emergency alert', want: 'Ralph',  rate: 0.85, pitch: 1 },
+    me:       { label: 'Your own voice',  want: null }
+  };
+
+  var deviceVoices = [];
+  var changeFns = [];
+  var clips = {};          // id -> { name, data (ArrayBuffer), buffer (AudioBuffer|null), duration }
+  var narVol = 1;
+  var keep = [];           // hold references so utterances are not garbage collected mid-speech
+  var current = null;
+
+  function notify() { changeFns.forEach(function (f) { try { f(); } catch (e) {} }); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+  function refresh() {
+    deviceVoices = synth ? (synth.getVoices() || []).slice() : [];
+    notify();
+  }
+
+  function nameMatch(v, want) {
+    var a = v.name.toLowerCase(), w = want.toLowerCase();
+    return a === w || a.indexOf(w + ' ') === 0 || a.indexOf(w + '(') === 0;
+  }
+  function rank(v) { return (/enhanced|premium/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0); }
+
+  function resolve(role) {
+    var r = ROLES[role];
+    if (!r || role === 'me') return null;
+    var ov = lsGet('hamada.voice.' + role);
+    if (ov) {
+      for (var i = 0; i < deviceVoices.length; i++) if (deviceVoices[i].voiceURI === ov) return deviceVoices[i];
+    }
+    var hits = deviceVoices.filter(function (v) { return nameMatch(v, r.want); });
+    if (!hits.length) return null;
+    hits.sort(function (a, b) { return rank(b) - rank(a); });
+    return hits[0];
+  }
+
+  function estimate(text, rate) {
+    var words = text.split(/\s+/).length;
+    return Math.max(2.2, words / (2.5 * (rate || 1)) + 0.6);
+  }
+
+  // ---------- saved clips (IndexedDB, so imports survive a reload) ----------
+  var dbp = null;
+  function db() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (res, rej) {
+      try {
+        var rq = indexedDB.open('hamada-voice', 1);
+        rq.onupgradeneeded = function () { rq.result.createObjectStore('clips'); };
+        rq.onsuccess = function () { res(rq.result); };
+        rq.onerror = function () { rej(rq.error); };
+      } catch (e) { rej(e); }
+    });
+    return dbp;
+  }
+  function idb(mode, fn) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var tx = d.transaction('clips', mode), st = tx.objectStore('clips'), out = fn(st);
+        tx.oncomplete = function () { res(out && out.result); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function loadSaved(ids) {
+    return Promise.all(ids.map(function (id) {
+      return idb('readonly', function (st) { return st.get(id); }).then(function (rec) {
+        if (rec && rec.data) clips[id] = { name: rec.name, data: rec.data, buffer: null, duration: 0 };
+      }).catch(function () {});
+    })).then(notify);
+  }
+
+  function decode(ab) {
+    var ctx = global.Sfx.ensure();
+    if (!ctx) return Promise.reject(new Error('This browser has no Web Audio support.'));
+    return new Promise(function (res, rej) { ctx.decodeAudioData(ab.slice(0), res, rej); });
+  }
+
+  function prepareClip(id) {
+    var c = clips[id];
+    if (!c) return Promise.resolve(0);
+    if (c.buffer) return Promise.resolve(c.duration);
+    return decode(c.data).then(function (buf) { c.buffer = buf; c.duration = buf.duration; return c.duration; }).catch(function () { delete clips[id]; notify(); return 0; });
+  }
+
+  function importClip(id, file) {
+    return file.arrayBuffer().then(function (ab) {
+      return decode(ab).then(function (buf) {
+        clips[id] = { name: file.name, data: ab, buffer: buf, duration: buf.duration };
+        idb('readwrite', function (st) { return st.put({ name: file.name, data: ab }, id); }).catch(function () {});
+        notify();
+        return { ok: true, duration: buf.duration };
+      });
+    }).catch(function () {
+      return { ok: false, error: 'This file could not be read as audio. Try an .m4a, .mp3 or .wav file.' };
+    });
+  }
+
+  function removeClip(id) {
+    delete clips[id];
+    idb('readwrite', function (st) { return st.delete(id); }).catch(function () {});
+    notify();
+  }
+
+  // ---------- playback ----------
+  function handle(done, cancel, est, extra) {
+    var h = { done: done, cancel: cancel, est: est };
+    for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+
+  function speak(role, text, opts) {
+    opts = opts || {};
+    var r = ROLES[role], rate = (r && r.rate || 1) * (opts.rateMul || 1);
+    var est = estimate(text, rate), v = resolve(role);
+    var finished = false, resolveDone, timer;
+    var done = new Promise(function (res) { resolveDone = res; });
+    function finish(reason) { if (finished) return; finished = true; clearTimeout(timer); if (current === api) current = null; resolveDone(reason); }
+    var api;
+    if (!synth || !v) {
+      timer = setTimeout(function () { finish('silent'); }, est * 1000);
+      api = handle(done, function () { finish('cancel'); }, est, { silent: true, reason: synth ? 'missing' : 'nosupport' });
+      current = api; return api;
+    }
+    var u = new SpeechSynthesisUtterance(text);
+    u.voice = v; u.lang = v.lang; u.rate = rate; u.pitch = r.pitch || 1; u.volume = narVol;
+    u.onstart = function () { if (opts.onStart) opts.onStart(); };
+    u.onboundary = function (e) { if (opts.onBoundary && (e.name === 'word' || e.name === undefined)) opts.onBoundary(e.charIndex); };
+    u.onend = function () { finish('end'); };
+    u.onerror = function (e) { finish(e && (e.error === 'canceled' || e.error === 'interrupted') ? 'cancel' : 'error'); };
+    keep.push(u); if (keep.length > 6) keep.shift();
+    timer = setTimeout(function () { finish('timeout'); }, est * 2000 + 5000);
+    api = handle(done, function () { finish('cancel'); try { synth.cancel(); } catch (e) {} }, est, { silent: false });
+    current = api;
+    synth.speak(u);
+    return api;
+  }
+
+  function playClip(id, opts) {
+    opts = opts || {};
+    var c = clips[id];
+    if (!c || !c.buffer) return null;
+    var ctx = global.Sfx.ensure(), src = ctx.createBufferSource(), finished = false, resolveDone;
+    var done = new Promise(function (res) { resolveDone = res; });
+    function finish(r) { if (finished) return; finished = true; resolveDone(r); }
+    src.buffer = c.buffer; src.connect(global.Sfx.narrationNode());
+    src.onended = function () { finish('end'); };
+    if (opts.onStart) opts.onStart();
+    src.start();
+    var api = handle(done, function () { try { src.stop(); } catch (e) {} finish('cancel'); }, c.duration, { silent: false });
+    current = api; return api;
+  }
+
+  global.Voices = {
+    ROLES: ROLES,
+    supported: !!synth,
+    init: function (clipIds) {
+      if (synth) {
+        refresh();
+        if (synth.addEventListener) synth.addEventListener('voiceschanged', refresh); else synth.onvoiceschanged = refresh;
+        setTimeout(refresh, 400); setTimeout(refresh, 1500);
+      }
+      return loadSaved(clipIds || []);
+    },
+    onChange: function (f) { changeFns.push(f); },
+    status: function () {
+      return Object.keys(ROLES).filter(function (k) { return k !== 'me'; }).map(function (k) {
+        var v = resolve(k);
+        return { role: k, label: ROLES[k].label, want: ROLES[k].want, voice: v, found: !!v, custom: !!lsGet('hamada.voice.' + k) };
+      });
+    },
+    deviceVoices: function () {
+      return deviceVoices.filter(function (v) { return /^en/i.test((v.lang || '').replace('_', '-')); })
+        .sort(function (a, b) { return a.name.localeCompare(b.name); });
+    },
+    setOverride: function (role, uri) { lsSet('hamada.voice.' + role, uri || null); notify(); },
+    getOverride: function (role) { return lsGet('hamada.voice.' + role) || ''; },
+    resolve: resolve,
+    refresh: refresh,
+    speak: speak,
+    estimate: estimate,
+    hasClip: function (id) { return !!clips[id]; },
+    clipInfo: function (id) { return clips[id] || null; },
+    prepareClip: prepareClip,
+    importClip: importClip,
+    removeClip: removeClip,
+    playClip: playClip,
+    setVolume: function (v) { narVol = v; global.Sfx.setVolume('narration', v); },
+    cancel: function () {
+      if (current) { var c = current; current = null; c.cancel(); }
+      if (synth) { try { synth.cancel(); } catch (e) {} }
+    },
+    test: function (role) {
+      var r = ROLES[role];
+      return speak(role, 'This is the ' + r.label.toLowerCase() + ' voice. Mountain Hamada, live report.');
+    }
+  };
+})(window);
+
+</script>
+<script>
+/* story.js — the script. Every line names one narrator role (see voices.js).
+   who: anchor (Daniel) | reporter (Karen) | archive (Fred) | alert (Ralph) | me (your recorded clip)
+   text: shown as the subtitle and spoken. say: optional spelling for the voice only.
+   Everything here is invented: the network, the mountain, the cities and the people. */
+(function (global) {
+  'use strict';
+
+  var MIX = {
+    studio:   { drone: 0.25, tension: 0.15 },
+    eruption: { rumble: 0.9, drone: 0.4, wind: 0.5, tension: 0.2 },
+    silence:  { wind: 0.7, drone: 0.15, geiger: 0.25 },
+    seismic:  { rumble: 0.45, drone: 0.5, tension: 0.5, pulse: 52 },
+    lava:     { rumble: 0.7, drone: 0.5, siren: 0.35, tension: 0.4 },
+    lab:      { drone: 0.4, tension: 0.6, geiger: 0.7 },
+    world:    { drone: 0.6, tension: 0.7, rumble: 0.35, geiger: 0.5, pulse: 64 },
+    earth:    { drone: 0.7, tension: 0.35, pulse: 48 },
+    end:      { drone: 0.5, pulse: 40 }
+  };
+
+  var chapters = [
+    {
+      key: 'c1', n: 1, title: 'THE FORGOTTEN ERUPTION', year: '1997',
+      ticker: ['KESTREL WORLD NEWS (FICTION)', 'ARCHIVE FOOTAGE: JUNE 1997', 'MOUNTAIN HAMADA ERUPTS WITHOUT WARNING', 'ASH FALL REPORTED ALONG THE COAST'],
+      beats: [
+        { who: 'anchor', scene: 'studio', wall: 'eruption', mix: 'studio', cam: 'push',
+          text: 'Twenty-nine years ago, Mountain Hamada tore itself open. Then the world looked away.',
+          hl: 'THE ERUPTION THE WORLD FORGOT' },
+        { who: 'archive', scene: 'eruption', archive: true, mix: 'eruption', cue: 'bigBoom', cam: 'shake',
+          text: 'This is a special bulletin. Mountain Hamada has erupted without warning.',
+          lt: ['ARCHIVE FOOTAGE', 'JUNE 1997'], hl: 'MOUNTAIN HAMADA ERUPTS' },
+        { who: 'archive', scene: 'eruption', archive: true, mix: 'eruption', cam: 'push',
+          text: 'Ash is falling on the coastal towns. Observers describe a column of smoke thirty kilometres high.',
+          lt: ['ARCHIVE FOOTAGE', 'JUNE 1997'], hl: 'ASH COLUMN RISES 30 KM' },
+        { who: 'archive', scene: 'eruption', archive: true, mix: 'eruption', cam: 'pull',
+          text: 'Scientists say there were no earthquakes. No warning. Nothing on any instrument.',
+          lt: ['ARCHIVE FOOTAGE', 'JUNE 1997'], hl: 'NO WARNING ON ANY INSTRUMENT' },
+        { who: 'archive', scene: 'eruption', archive: true, mix: 'eruption', cam: 'pan',
+          text: 'Evacuations are under way in the valley villages. The government says the situation is under control.',
+          lt: ['ARCHIVE FOOTAGE', 'JUNE 1997'], hl: 'VALLEY VILLAGES EVACUATED' },
+        { who: 'anchor', scene: 'studio', wall: 'eruption', mix: 'studio', cam: 'pull',
+          text: 'It was called an isolated disaster. Everyone agreed to forget it.', hold: 1.2 }
+      ]
+    },
+    {
+      key: 'c2', n: 2, title: 'THE SILENCE', year: 'AFTER',
+      ticker: ['KESTREL WORLD NEWS (FICTION)', 'HAMADA OBSERVATORY ABANDONED', 'SEALED REPORTS DESCRIBE UNEXPLAINED RADIATION', 'THE MOUNTAIN HAS BEEN QUIET FOR 29 YEARS'],
+      beats: [
+        { who: 'reporter', scene: 'dormant', mix: 'silence', cam: 'push',
+          text: 'I am outside the Hamada Volcanic Observatory. It has stood empty for more than twenty years.',
+          lt: ['FIELD REPORT', 'HAMADA OBSERVATORY'] },
+        { who: 'reporter', scene: 'dormant', mix: 'silence', cam: 'pan',
+          text: 'Dust covers every desk. The last logbook is still open, and its final entry is from nineteen ninety-eight.',
+          lt: ['FIELD REPORT', 'HAMADA OBSERVATORY'] },
+        { who: 'reporter', scene: 'dormant', mix: 'silence', cam: 'push', cue: 'thump',
+          text: 'In a sealed archive room we found reports describing strange radiation readings around the crater. They were never published.',
+          lt: ['FIELD REPORT', 'SEALED ARCHIVE'], hl: 'RADIATION REPORTS WERE BURIED' },
+        { who: 'alert', scene: 'dormant', mix: 'silence', cam: 'still',
+          text: 'Monitor notice. Background radiation above normal. Sector nine.',
+          lt: ['AUTOMATED MONITOR', 'SECTOR 9'] },
+        { who: 'anchor', scene: 'studio', wall: 'dormant', mix: 'studio', cam: 'pull',
+          text: 'The mountain went silent. The reports were buried. And slowly, the world forgot.', hold: 1.4 }
+      ]
+    },
+    {
+      key: 'c3', n: 3, title: 'SOMETHING IS MOVING', year: '2026',
+      ticker: ['KESTREL WORLD NEWS (FICTION)', 'SEISMIC SWARM BENEATH MOUNTAIN HAMADA', 'FIRST WARNINGS ISSUED TO THREE PROVINCES', 'SCIENTISTS: THE PATTERN IS NOT NATURAL'],
+      beats: [
+        { who: 'anchor', scene: 'studio', wall: 'seismic', mix: 'studio', cam: 'push',
+          text: 'Tonight, seismologists around the Hamada region are recording something that should not exist.',
+          hl: 'SOMETHING IS MOVING BENEATH HAMADA' },
+        { who: 'reporter', scene: 'seismic', mix: 'seismic', cam: 'push', cue: 'thump',
+          text: 'A swarm of earthquakes, deep under the mountain, every few minutes. The pattern is rhythmic. Scientists say it is travelling.',
+          lt: ['FIELD REPORT', 'MONITORING CENTRE'], hl: 'EARTHQUAKE SWARM REPEATS EVERY FEW MINUTES' },
+        { who: 'archive', scene: 'seismic', mix: 'seismic', cam: 'still',
+          text: 'The lava is not rising. It is moving sideways, through the rock, toward the lowlands.',
+          lt: ['DR. ARIN VALE', 'VOLCANOLOGIST'] },
+        { who: 'alert', scene: 'seismic', mix: 'seismic', cam: 'shake', cue: 'alert',
+          text: 'Seismic warning. Magnitude four point eight. Hamada region. Sector two.',
+          lt: ['AUTOMATED ALERT', 'HAMADA REGION'], hl: 'SEISMIC WARNING ISSUED' },
+        { who: 'anchor', scene: 'studio', wall: 'seismic', mix: 'studio', cam: 'pull',
+          text: 'First warnings have gone out to three provinces. Officials are asking residents to stay calm.', hold: 1.2 }
+      ]
+    },
+    {
+      key: 'c4', n: 4, title: 'THE LAVA IS COMING', year: '2026',
+      ticker: ['KESTREL WORLD NEWS (FICTION)', 'LAVA SURFACES 40 KM FROM MOUNTAIN', 'EVACUATION ORDERS: PORT ALDANE, KIRIKAWA, SUNBECK HEIGHTS', 'BARRIERS AND TRENCHES HAVE FAILED'],
+      beats: [
+        { who: 'anchor', scene: 'studio', wall: 'lavamap', mix: 'studio', cam: 'push', cue: 'sting',
+          text: 'We are going live. Lava has broken the surface forty kilometres from the mountain, and it is heading for Port Aldane.',
+          hl: 'LAVA HEADING FOR PORT ALDANE' },
+        { who: 'alert', scene: 'lavamap', mix: 'lava', cam: 'push', cue: 'alert',
+          text: 'Emergency evacuation order. Port Aldane. Kirikawa. Sunbeck Heights. Leave now. Take only what you can carry.',
+          lt: ['EMERGENCY EVACUATION ORDER', 'FICTIONAL ALERT'], hl: 'EVACUATION ORDER: LEAVE NOW' },
+        { who: 'reporter', scene: 'city', mix: 'lava', cam: 'push',
+          text: 'I am on the ridge above Port Aldane. Behind me, the glow is moving across the valley. It is slow, but it does not stop.',
+          lt: ['LIVE', 'RIDGE ABOVE PORT ALDANE'] },
+        { who: 'reporter', scene: 'city', mix: 'lava', cam: 'pan',
+          text: 'The roads are full. People are leaving with whatever they can carry. Some are still looking back.',
+          lt: ['LIVE', 'RIDGE ABOVE PORT ALDANE'] },
+        { who: 'anchor', scene: 'lavamap', mix: 'lava', cam: 'pull',
+          text: 'Engineers have tried barriers, trenches and water. The lava has crossed all of them.',
+          hl: 'ENGINEERS: NOTHING IS STOPPING IT', hold: 1.2 }
+      ]
+    },
+    {
+      key: 'c5', n: 5, title: 'RADIOACTIVE DISCOVERY', year: '2026',
+      ticker: ['KESTREL WORLD NEWS (FICTION)', 'UNKNOWN RADIOACTIVE SUBSTANCE FOUND IN LAVA', 'DO NOT APPROACH THE FLOW', 'SAMPLES MATCH NO KNOWN ISOTOPE'],
+      beats: [
+        { who: 'anchor', scene: 'studio', wall: 'lab', mix: 'studio', cam: 'push', cue: 'sting',
+          text: 'We have just learned something else, and it is worse.',
+          hl: 'THE LAVA IS RADIOACTIVE' },
+        { who: 'archive', scene: 'lab', mix: 'lab', cam: 'push',
+          text: 'We took samples from the leading edge. The lava glows, and not only from heat. It carries a radioactive substance we cannot identify.',
+          lt: ['DR. ARIN VALE', 'VOLCANOLOGIST'] },
+        { who: 'archive', scene: 'lab', mix: 'lab', cam: 'still', cue: 'thump',
+          text: 'It matches no isotope on record. It does not decay the way it should. And it is spreading.',
+          lt: ['DR. ARIN VALE', 'VOLCANOLOGIST'], hl: 'SUBSTANCE DOES NOT DECAY' },
+        { who: 'alert', scene: 'lab', mix: 'lab', cam: 'shake', cue: 'alert',
+          text: 'Radiation alert. Contamination detected near the flow. Do not approach.',
+          lt: ['AUTOMATED ALERT', 'RADIATION'], hl: 'RADIATION ALERT' },
+        { who: 'reporter', scene: 'city', mix: 'lab', cam: 'pan',
+          text: 'In the evacuation camps, the counters are rising by the hour.',
+          lt: ['LIVE', 'EVACUATION CAMP'] },
+        { who: 'archive', scene: 'lab', mix: 'lab', cam: 'pull',
+          text: 'If this continues, the air, the water and the soil will carry it everywhere. Slowly at first. Then very fast.',
+          lt: ['DR. ARIN VALE', 'VOLCANOLOGIST'], hold: 1.4 }
+      ]
+    },
+    {
+      key: 'c6', n: 6, title: 'EIGHT YEARS', year: '2026',
+      ticker: ['KESTREL WORLD NEWS (FICTION)', 'JOINT STATEMENT FROM THE WORLD SCIENCE PANEL', 'DANGER ZONES EXPANDING', 'ESTIMATED TIME REMAINING: 8 YEARS'],
+      beats: [
+        { who: 'anchor', scene: 'studio', wall: 'world', mix: 'studio', cam: 'push',
+          text: 'Tonight, scientists from every major agency have released one joint statement.',
+          hl: 'JOINT STATEMENT FROM THE WORLD SCIENCE PANEL' },
+        { who: 'archive', scene: 'world', mix: 'world', cam: 'push', countdown: true,
+          text: 'Our models agree. If the flow continues at its current rate, conditions on Earth will become unlivable in approximately eight years.',
+          lt: ['WORLD SCIENCE PANEL', 'JOINT STATEMENT'], hl: 'EARTH UNLIVABLE IN ABOUT 8 YEARS' },
+        { who: 'alert', scene: 'world', mix: 'world', cam: 'still', cue: 'alert', countdown: true,
+          text: 'Global alert. Danger zones are expanding.',
+          lt: ['AUTOMATED ALERT', 'GLOBAL'], hl: 'GLOBAL ALERT: DANGER ZONES EXPANDING' },
+        { who: 'anchor', scene: 'world', mix: 'world', cam: 'pull', countdown: true,
+          text: 'Eight years. Governments say they are working on a response. They also say they do not know if there is one.',
+          hl: 'GOVERNMENTS: WE DO NOT KNOW IF THERE IS A RESPONSE' },
+        { who: 'reporter', scene: 'world', mix: 'world', cam: 'push', countdown: true,
+          text: 'In every city, people are looking at the sky, and at the clock.',
+          lt: ['LIVE', 'WORLDWIDE'], hold: 1.6 }
+      ]
+    },
+    {
+      key: 'c7', n: 7, title: 'THE END OF THE WORLD?', year: 'FINAL',
+      ticker: ['KESTREL WORLD NEWS (FICTION)', 'THIS IS A WORK OF FICTION', 'ESTIMATED TIME REMAINING: 8 YEARS'],
+      beats: [
+        { who: 'anchor', scene: 'earth', mix: 'earth', cam: 'push', clean: true,
+          text: 'Tonight, from orbit, the glow of Mountain Hamada can be seen with the naked eye.' },
+        { who: 'anchor', scene: 'earth', mix: 'earth', cam: 'push', clean: true, hold: 1.4,
+          text: 'We will keep broadcasting for as long as we can.' },
+        { who: 'me', clip: 'p1', scene: 'earth', mix: 'earth', cam: 'push', clean: true, hold: 1.2, cue: 'boom',
+          text: 'We thought it was over in 1997.', card: 'WE THOUGHT IT WAS OVER IN 1997.' },
+        { who: 'me', clip: 'p2', scene: 'earth', mix: 'earth', cam: 'shake', clean: true, hold: 1.2, cue: 'thump',
+          text: 'We were wrong.', card: 'WE WERE WRONG.' },
+        { who: 'me', clip: 'p3', scene: 'earth', mix: 'earth', cam: 'pull', clean: true, hold: 1.4, cue: 'riser',
+          text: '2026. The beginning of the end.', say: 'Twenty twenty-six. The beginning of the end.', card: '2026 — THE BEGINNING OF THE END.' },
+        { who: 'me', clip: 'p4', scene: 'earth', mix: 'end', cam: 'push', clean: true, hold: 1.6, cue: 'bigBoom', countdown: true,
+          text: 'Estimated time remaining. Eight years.', card: 'ESTIMATED TIME REMAINING: 8 YEARS.' },
+        { who: null, scene: 'earth', mix: 'end', cam: 'still', clean: true, hold: 7, endcard: true, countdown: true, text: '' }
+      ]
+    }
+  ];
+
+  // Slots for your own recorded lines, taken from the beats above
+  var clipSlots = [];
+  chapters.forEach(function (c) { c.beats.forEach(function (b) { if (b.who === 'me') clipSlots.push({ id: b.clip, text: b.text }); }); });
+
+  // Fictional danger zones for the world map. at = story progress (0 to 1) when each zone lights up.
+  var zones = [
+    { id: 'z0', name: 'Mountain Hamada', lon: 142, lat: 36, at: 0.00, level: 'ORIGIN', eta: 'Active now', note: 'Source of the flow. Radiation 400 times the normal reading.' },
+    { id: 'z1', name: 'Port Aldane Basin', lon: 133, lat: 33, at: 0.05, level: 'CRITICAL', eta: 'Reached', note: 'Evacuated. The flow crossed the harbour wall in week three.' },
+    { id: 'z2', name: 'Vessmar Corridor', lon: 105, lat: 32, at: 0.22, level: 'CRITICAL', eta: '5 months', note: 'Underground flow detected beneath the river plain.' },
+    { id: 'z3', name: 'Northern Shelf', lon: 90, lat: 62, at: 0.38, level: 'SEVERE', eta: '11 months', note: 'Ash and contamination carried north by the jet stream.' },
+    { id: 'z4', name: 'Oren Delta', lon: 31, lat: 30, at: 0.5, level: 'SEVERE', eta: '1.5 years', note: 'Sea water readings rising along the coast.' },
+    { id: 'z5', name: 'Meridian Plains', lon: 12, lat: 49, at: 0.62, level: 'ELEVATED', eta: '2.5 years', note: 'Crop contamination tests are failing.' },
+    { id: 'z6', name: 'Southern Reach', lon: 135, lat: -26, at: 0.72, level: 'ELEVATED', eta: '3 years', note: 'Rainfall is carrying the substance inland.' },
+    { id: 'z7', name: 'Western Cordillera', lon: -105, lat: 42, at: 0.82, level: 'WATCH', eta: '4 years', note: 'Early traces found in snowmelt.' },
+    { id: 'z8', name: 'Amber Coast', lon: -52, lat: -14, at: 0.92, level: 'WATCH', eta: '5 years', note: 'Fishing fleets recalled from the open ocean.' }
+  ];
+
+  global.HAM = { chapters: chapters, mix: MIX, clipSlots: clipSlots, zones: zones };
+})(window);
+
+</script>
+<script>
+/* scenes-core.js — drawing helpers, the 3D-looking mountain, the 1997 archive look,
+   the eruption scene, the dormant mountain scene and the news studio. */
+(function (global) {
+  'use strict';
+
+  var TAU = Math.PI * 2;
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  var perm = (function () { var r = mulberry(7), p = []; for (var i = 0; i < 256; i++) p.push(r()); return p; })();
+  function vnoise(x) { var i = Math.floor(x), f = x - i; return lerp(perm[i & 255], perm[(i + 1) & 255], smooth(f)); }
+  function fbm(x) { return vnoise(x) * 0.55 + vnoise(x * 2.1 + 11) * 0.3 + vnoise(x * 4.3 + 23) * 0.15; }
+  function glow(ctx, x, y, r, rgb, a) {
+    if (a <= 0.002) return;
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  function rgba(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
+
+  var defs = {}, states = {};
+  var Scenes = {
+    H: { TAU: TAU, mulberry: mulberry, lerp: lerp, clamp: clamp, smooth: smooth, vnoise: vnoise, fbm: fbm, glow: glow, rgba: rgba },
+    define: function (name, init, draw, opts) { defs[name] = { init: init, draw: draw, opts: opts || {} }; },
+    enter: function (name) { if (defs[name]) states[name] = defs[name].init(); },
+    opts: function (name) { return defs[name] ? defs[name].opts : {}; },
+    state: function (name) { if (!states[name] && defs[name]) states[name] = defs[name].init(); return states[name]; },
+    draw: function (name, ctx, w, h, S) {
+      var d = defs[name]; if (!d) return;
+      if (!states[name]) states[name] = d.init();
+      d.draw(ctx, w, h, S, states[name]);
+    }
+  };
+
+  // ---------- shared effects ----------
+  var scanPat = null;
+  function scanPattern(ctx) {
+    if (scanPat) return scanPat;
+    var c = document.createElement('canvas'); c.width = 4; c.height = 4;
+    var x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(0, 0, 4, 1);
+    scanPat = ctx.createPattern(c, 'repeat'); return scanPat;
+  }
+  Scenes.vignette = function (ctx, w, h, a) {
+    var g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + a + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  };
+  Scenes.archiveFx = function (ctx, w, h, S) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = 0.7; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.4; ctx.fillStyle = 'rgb(255,226,190)'; ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+    ctx.fillStyle = scanPattern(ctx); ctx.fillRect(0, 0, w, h);
+    for (var i = 0; i < 160; i++) {
+      ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.16)';
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 1.5, 1 + Math.random() * 1.5);
+    }
+    var band = (S.t * 0.35) % 1;
+    if (band < 0.06) {
+      var by = (band / 0.06) * h; ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(0, by, w, 8 + Math.random() * 14);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(0, by + 3, w, 1);
+    }
+    Scenes.vignette(ctx, w, h, 0.7);
+    ctx.font = '600 ' + Math.max(10, Math.round(Math.min(h * 0.022, w * 0.016))) + 'px "IBM Plex Mono", monospace';
+    ctx.fillStyle = 'rgba(255,214,170,0.85)'; ctx.textAlign = 'center';
+    ctx.fillText((Math.floor(S.t * 2) % 2 ? '● ' : '○ ') + 'ARCHIVE TAPE 07', w / 2, Math.max(24, h * 0.05));
+    ctx.textAlign = 'left';
+  };
+
+  // ---------- particle helpers ----------
+  function ashFall(ctx, w, h, S, st, amount, wind) {
+    st.ash = st.ash || [];
+    st.ashAcc = (st.ashAcc || 0) + amount * 70 * S.dt;
+    while (st.ashAcc > 1 && st.ash.length < 220) {
+      st.ashAcc -= 1;
+      st.ash.push({ x: Math.random() * (w + 200) - 100, y: -10, vy: 30 + Math.random() * 60, s: 1 + Math.random() * 2, ph: Math.random() * TAU });
+    }
+    st.ashAcc = Math.min(st.ashAcc, 3);
+    ctx.fillStyle = 'rgba(190,180,170,0.55)';
+    for (var i = st.ash.length - 1; i >= 0; i--) {
+      var p = st.ash[i];
+      p.y += p.vy * S.dt; p.x += (wind + Math.sin(S.t + p.ph) * 12) * S.dt;
+      if (p.y > h + 10) { st.ash.splice(i, 1); continue; }
+      ctx.fillRect(p.x, p.y, p.s, p.s);
+    }
+  }
+  Scenes.ashFall = ashFall;
+
+  // ---------- the mountain ----------
+  // o: cx, base, height, width (fractions of the canvas), seed, lit (lava light), flows, plume, embers, snow, rad
+  Scenes.mountain = function (ctx, w, h, S, st, o) {
+    var cx = o.cx * w, base = o.base * h, H = o.height * h, W = o.width * w, cw = W * 0.07, top = base - H;
+    var uc = cw / W, seed = o.seed || 0, lit = o.lit || 0, rad = o.rad || 0;
+    function prof(dx) {
+      var u = Math.min(1, Math.abs(dx) / (W / 2)), hg;
+      if (u < uc) hg = H - H * 0.05 * (1 - u / uc);
+      else hg = H * Math.pow((1 - u) / (1 - uc), 1.45);
+      hg += (fbm(dx * 0.012 + seed) - 0.5) * H * 0.09 * Math.min(1, u * 3);
+      return base - hg;
+    }
+    var N = 70, i, pts = [];
+    for (i = 0; i <= N; i++) { var dx = -W / 2 + W * i / N; pts.push([cx + dx, prof(dx)]); }
+    var craterY = top + H * 0.04;
+
+    // sky glow behind the cone
+    ctx.globalCompositeOperation = 'lighter';
+    glow(ctx, cx, craterY, H * 1.5, rad > 0.3 ? '120,255,90' : '255,90,20', lit * 0.32);
+    ctx.globalCompositeOperation = 'source-over';
+
+    // plume behind the cone
+    plume(ctx, w, h, S, st, o, cx, craterY, H, cw);
+
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(pts[0][0], h);
+    for (i = 0; i <= N; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.lineTo(pts[N][0], h); ctx.closePath();
+    var g = ctx.createLinearGradient(cx - W / 2, 0, cx + W / 2, 0);
+    g.addColorStop(0, '#0c0908'); g.addColorStop(0.42, '#2c1d17'); g.addColorStop(0.56, '#1c120e'); g.addColorStop(1, '#060404');
+    ctx.fillStyle = g; ctx.fill(); ctx.clip();
+
+    // gullies give the cone its volume
+    var r = mulberry(seed + 5), k;
+    for (k = 0; k < 26; k++) {
+      var a = r() * 2 - 1, sx = cx + a * cw / 2, ex = cx + a * W * 0.56, wob = (r() - 0.5) * W * 0.06;
+      ctx.beginPath(); ctx.moveTo(sx, craterY + H * 0.03);
+      ctx.bezierCurveTo(sx + (ex - sx) * 0.25 + wob, top + H * 0.35, sx + (ex - sx) * 0.7 - wob, top + H * 0.7, ex, base);
+      ctx.strokeStyle = k % 3 ? 'rgba(0,0,0,0.38)' : rgba('255,120,40', 0.05 + lit * 0.1);
+      ctx.lineWidth = 1 + r() * 4; ctx.stroke();
+    }
+    if (o.snow) {
+      ctx.beginPath(); ctx.moveTo(cx - W / 2, top - 4);
+      for (i = 0; i <= N; i++) ctx.lineTo(pts[i][0], top + H * (0.14 + 0.16 * fbm(pts[i][0] * 0.03 + seed)));
+      ctx.lineTo(cx + W / 2, top - 4); ctx.closePath();
+      ctx.fillStyle = rgba('185,198,214', o.snow * 0.5); ctx.fill();
+    }
+    // light from the crater
+    ctx.globalCompositeOperation = 'lighter';
+    glow(ctx, cx, craterY, H * 0.95, rad > 0.3 ? '110,255,80' : '255,100,25', lit * 0.5);
+    // lava flows
+    var fl = o.flows || 0;
+    if (fl > 0) {
+      for (k = 0; k < 7; k++) {
+        var fa = -0.85 + k * 0.28 + (r() - 0.5) * 0.1, len = fl * (0.55 + 0.45 * r()), seg = 26;
+        ctx.beginPath();
+        for (i = 0; i <= seg * len; i++) {
+          var t = i / seg, fx = cx + fa * cw / 2 + (fa * W / 2 * 0.95 - fa * cw / 2) * t + Math.sin(t * 9 + k * 2 + S.t * 0.4) * W * 0.012;
+          var py = prof(fx - cx), fy = py + (base - py) * t * 0.92 + 3;
+          if (i === 0) ctx.moveTo(fx, fy); else ctx.lineTo(fx, fy);
+        }
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = rgba('255,60,10', 0.13); ctx.lineWidth = W * 0.03; ctx.stroke();
+        ctx.strokeStyle = rgba(rad > 0.3 ? '170,255,90' : '255,95,25', 0.6 + 0.25 * Math.sin(S.t * 3 + k)); ctx.lineWidth = Math.max(2, W * 0.008); ctx.stroke();
+        ctx.strokeStyle = rgba('255,190,100', 0.55); ctx.lineWidth = Math.max(1, W * 0.0028); ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
+
+    // crater rim and incandescent core
+    ctx.globalCompositeOperation = 'lighter';
+    glow(ctx, cx, craterY, cw * 1.6, '255,190,90', lit * 0.9);
+    glow(ctx, cx, craterY, cw * 0.7, '255,245,200', lit);
+    ctx.globalCompositeOperation = 'source-over';
+
+    embers(ctx, w, h, S, st, o, cx, craterY, H, cw);
+    return { prof: prof, craterY: craterY, cx: cx };
+  };
+
+  function plume(ctx, w, h, S, st, o, cx, craterY, H, cw) {
+    var pl = o.plume || 0, sc = H / 300, i, p;
+    st.puffs = st.puffs || [];
+    st.puffAcc = (st.puffAcc || 0) + pl * 75 * S.dt;
+    while (st.puffAcc > 1 && st.puffs.length < 170) {
+      st.puffAcc -= 1;
+      st.puffs.push({ x: cx + (Math.random() - 0.5) * cw * 0.6, y: craterY, vx: (Math.random() - 0.5) * 16 * sc + 7 * sc, vy: -(80 + Math.random() * 100) * sc, r: H * 0.045 * (0.7 + Math.random()), age: 0, life: 7 + Math.random() * 4 });
+    }
+    st.puffAcc = Math.min(st.puffAcc, 3);
+    for (i = st.puffs.length - 1; i >= 0; i--) {
+      p = st.puffs[i];
+      p.x += p.vx * S.dt; p.y += p.vy * S.dt; p.vy *= 0.997; p.vx += 2 * sc * S.dt; p.r += S.dt * H * 0.024; p.age += S.dt;
+      if (p.age > p.life) st.puffs.splice(i, 1);
+    }
+    for (i = 0; i < st.puffs.length; i++) {
+      p = st.puffs[i];
+      var f = p.age / p.life, a = (1 - f) * 0.5 * Math.min(1, p.age * 2);
+      var shade = Math.round(58 + 62 * (1 - f));
+      var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      g.addColorStop(0, 'rgba(' + shade + ',' + (shade - 4) + ',' + (shade - 6) + ',' + a + ')'); g.addColorStop(1, 'rgba(' + shade + ',' + (shade - 4) + ',' + (shade - 6) + ',0)');
+      ctx.fillStyle = g; ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    for (i = 0; i < st.puffs.length; i++) {
+      p = st.puffs[i];
+      if (p.age < 3) glow(ctx, p.x, p.y, p.r * 1.5, '255,110,35', (1 - p.age / 3) * 0.4 * (o.lit || 0.6));
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    // volcanic lightning in the plume
+    if (pl > 0.5 && !st.bolt && Math.random() < 0.008) {
+      var bx = cx + (Math.random() - 0.5) * H * 0.3, by = craterY - H * (0.4 + Math.random() * 0.4), pts = [[bx, by]];
+      for (i = 0; i < 7; i++) { bx += (Math.random() - 0.5) * H * 0.08; by += H * 0.05; pts.push([bx, by]); }
+      st.bolt = { pts: pts, life: 0.18 };
+    }
+    if (st.bolt) {
+      st.bolt.life -= S.dt;
+      if (st.bolt.life <= 0) st.bolt = null;
+      else {
+        ctx.beginPath(); st.bolt.pts.forEach(function (q, j) { if (j) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+        ctx.strokeStyle = 'rgba(210,200,255,0.9)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = 'rgba(180,170,255,0.06)'; ctx.fillRect(0, 0, w, h);
+      }
+    }
+  }
+
+  function embers(ctx, w, h, S, st, o, cx, craterY, H, cw) {
+    var em = o.embers || 0, sc = H / 300, i, p;
+    st.em = st.em || [];
+    st.emAcc = (st.emAcc || 0) + em * 80 * S.dt;
+    while (st.emAcc > 1 && st.em.length < 220) {
+      st.emAcc -= 1;
+      st.em.push({ x: cx + (Math.random() - 0.5) * cw, y: craterY, vx: (Math.random() - 0.5) * 240 * sc, vy: -(200 + Math.random() * 300) * sc, age: 0 });
+    }
+    st.emAcc = Math.min(st.emAcc, 3);
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 2;
+    for (i = st.em.length - 1; i >= 0; i--) {
+      p = st.em[i];
+      var px = p.x, py = p.y;
+      p.vy += 380 * sc * S.dt; p.x += p.vx * S.dt; p.y += p.vy * S.dt; p.age += S.dt;
+      if (p.age > 2.6 || p.y > craterY + H * 0.55) { st.em.splice(i, 1); continue; }
+      ctx.strokeStyle = 'rgba(255,' + Math.round(170 - p.age * 50) + ',60,' + (1 - p.age / 2.6) + ')';
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(p.x, p.y); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function skyGradient(ctx, w, h, top, mid, bot) {
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, top); g.addColorStop(0.6, mid); g.addColorStop(1, bot);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  }
+  Scenes.skyGradient = skyGradient;
+
+  function hills(ctx, w, h, y0, amp, color, seed, scroll, freq) {
+    ctx.beginPath(); ctx.moveTo(0, h);
+    for (var x = 0; x <= w; x += 8) ctx.lineTo(x, y0 - fbm((x + scroll) * (freq || 0.006) + seed) * amp);
+    ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  }
+  Scenes.hills = hills;
+
+  // ---------- 1997 eruption ----------
+  Scenes.define('eruption', function () { return {}; }, function (ctx, w, h, S, st) {
+    var inten = 0.75 + 0.25 * S.prog + S.flash * 0.3;
+    skyGradient(ctx, w, h, '#070304', '#2a0c06', '#5a1a0a');
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, w * 0.5, h * 0.55, h * 0.9, '255,80,20', 0.18 * inten + S.flash * 0.3); ctx.globalCompositeOperation = 'source-over';
+    hills(ctx, w, h, h * 0.78, h * 0.12, '#140807', 3, S.t * 2, 0.005);
+    Scenes.mountain(ctx, w, h, S, st, { cx: 0.5, base: 0.86, height: 0.55, width: 0.95, seed: 2, lit: inten, flows: Math.min(1, 0.45 + S.tb * 0.04 + S.prog * 0.4), plume: inten, embers: inten });
+    hills(ctx, w, h, h * 0.97, h * 0.1, '#050303', 9, 40 + S.t * 6, 0.008);
+    // village lights flicker out as ash falls
+    var r = mulberry(4);
+    for (var i = 0; i < 18; i++) {
+      var vx = r() * w, vy = h * (0.9 + r() * 0.07), on = Math.sin(S.t * (0.7 + r()) + i) > -0.4 - S.prog * 0.5;
+      if (on) { ctx.fillStyle = 'rgba(255,210,120,0.8)'; ctx.fillRect(vx, vy, 2, 2); }
+    }
+    ashFall(ctx, w, h, S, st, 1.1 * inten, 40);
+    if (S.flash > 0) { ctx.fillStyle = 'rgba(255,200,140,' + S.flash * 0.35 + ')'; ctx.fillRect(0, 0, w, h); }
+    if (!S.nested) Scenes.vignette(ctx, w, h, 0.55);
+    if (S.beat && S.beat.archive) Scenes.archiveFx(ctx, w, h, S);
+  });
+
+  // ---------- the silence ----------
+  Scenes.define('dormant', function () { return {}; }, function (ctx, w, h, S, st) {
+    skyGradient(ctx, w, h, '#05080a', '#101a1e', '#2a2f31');
+    // pale moon
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, w * 0.8, h * 0.18, h * 0.3, '170,190,200', 0.16); ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(214,224,230,0.85)'; ctx.beginPath(); ctx.arc(w * 0.8, h * 0.18, h * 0.028, 0, TAU); ctx.fill();
+    hills(ctx, w, h, h * 0.74, h * 0.1, '#0b1113', 12, S.t * 1.2, 0.005);
+    var pulse = 0.5 + 0.5 * Math.sin(S.t * 1.1);
+    Scenes.mountain(ctx, w, h, S, st, { cx: 0.62, base: 0.84, height: 0.5, width: 0.9, seed: 6, lit: 0.06 + 0.1 * S.prog * pulse, rad: 1, snow: 0.8, flows: 0, plume: 0, embers: 0 });
+    // faint green glow at the crater
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, w * 0.62, h * 0.38, h * 0.14, '120,255,90', 0.05 + 0.09 * pulse * (0.4 + S.prog)); ctx.globalCompositeOperation = 'source-over';
+    // fog bands
+    for (var i = 0; i < 3; i++) {
+      var fy = h * (0.66 + i * 0.07), g = ctx.createLinearGradient(0, fy - 40, 0, fy + 40);
+      g.addColorStop(0, 'rgba(120,140,150,0)'); g.addColorStop(0.5, 'rgba(120,140,150,' + (0.1 + i * 0.04) + ')'); g.addColorStop(1, 'rgba(120,140,150,0)');
+      ctx.save(); ctx.translate(Math.sin(S.t * 0.15 + i) * 30, 0); ctx.fillStyle = g; ctx.fillRect(-40, fy - 40, w + 80, 80); ctx.restore();
+    }
+    hills(ctx, w, h, h * 0.95, h * 0.08, '#050808', 21, 0, 0.007);
+    // abandoned observatory
+    var ox = w * 0.2, oy = h * 0.86, u = h * 0.012;
+    ctx.fillStyle = '#04070a';
+    ctx.fillRect(ox - u * 9, oy - u * 7, u * 18, u * 7);
+    ctx.beginPath(); ctx.moveTo(ox - u * 10, oy - u * 7); ctx.lineTo(ox, oy - u * 10); ctx.lineTo(ox + u * 10, oy - u * 7); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(ox + u * 13, oy - u * 7, u * 3.5, Math.PI, TAU); ctx.fill(); ctx.fillRect(ox + u * 9.5, oy - u * 7, u * 7, u * 7);
+    ctx.fillRect(ox - u * 16, oy - u * 14, u * 0.6, u * 14);
+    ctx.fillRect(ox - u * 18, oy - u * 14, u * 4, u * 0.5);
+    for (i = 0; i < 4; i++) { ctx.fillStyle = 'rgba(20,34,38,0.9)'; ctx.fillRect(ox - u * 7 + i * u * 4, oy - u * 5, u * 2, u * 2.4); }
+    var flick = Math.sin(S.t * 9) > 0.7 || Math.sin(S.t * 2.1) > 0.97;
+    if (flick) { ctx.fillStyle = 'rgba(140,255,110,0.8)'; ctx.fillRect(ox + u * 5, oy - u * 5, u * 2, u * 2.4); ctx.globalCompositeOperation = 'lighter'; glow(ctx, ox + u * 6, oy - u * 4, u * 9, '120,255,90', 0.25); ctx.globalCompositeOperation = 'source-over'; }
+    ashFall(ctx, w, h, S, st, 0.25, 18);
+    // geiger readout
+    var cpm = Math.round(180 + 120 * S.prog + 60 * Math.random() + (Math.random() < 0.08 ? 400 : 0));
+    var fs = Math.max(12, Math.round(h * 0.026));
+    ctx.font = '600 ' + fs + 'px "IBM Plex Mono", monospace';
+    var gy = h * 0.16;
+    ctx.fillStyle = 'rgba(0,18,6,0.7)'; ctx.fillRect(w - fs * 12.5, gy, fs * 11.5, fs * 3.4);
+    ctx.strokeStyle = 'rgba(120,255,90,0.6)'; ctx.strokeRect(w - fs * 12.5, gy, fs * 11.5, fs * 3.4);
+    ctx.fillStyle = '#7dff5a'; ctx.fillText('SECTOR 9 MONITOR', w - fs * 12, gy + fs * 1.3);
+    ctx.fillText(cpm + ' CPM', w - fs * 12, gy + fs * 2.8);
+    if (!S.nested) Scenes.vignette(ctx, w, h, 0.6);
+  });
+
+  // ---------- the news studio ----------
+  Scenes.define('studio', function () { return {}; }, function (ctx, w, h, S, st) {
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#04070d'); g.addColorStop(0.6, '#0a1322'); g.addColorStop(1, '#03050a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    var wx = w * 0.1, wy = h * 0.07, ww = w * 0.8, wh = h * 0.5, wall = (S.beat && S.beat.wall) || 'eruption';
+    // set glow behind the wall
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, w / 2, wy + wh * 0.5, w * 0.6, '40,110,200', 0.12); ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#02040a'; ctx.fillRect(wx - 10, wy - 10, ww + 20, wh + 20);
+    ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip(); ctx.translate(wx, wy);
+    var S2 = {}; for (var k in S) S2[k] = S[k];
+    S2.nested = true; S2.flash = 0; S2.beat = { archive: wall === 'eruption', wall: null };
+    if (st.wall !== wall) { Scenes.enter(wall); st.wall = wall; }
+    Scenes.draw(wall, ctx, ww, wh, S2);
+    // LED panel grid and sheen
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1;
+    var step = Math.max(24, Math.round(ww / 40)), x, y;
+    ctx.beginPath(); for (x = 0; x < ww; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, wh); } for (y = 0; y < wh; y += step) { ctx.moveTo(0, y); ctx.lineTo(ww, y); } ctx.stroke();
+    var sh = ctx.createLinearGradient(0, 0, ww, wh); sh.addColorStop(0, 'rgba(255,255,255,0.07)'); sh.addColorStop(0.4, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(255,255,255,0.03)');
+    ctx.fillStyle = sh; ctx.fillRect(0, 0, ww, wh);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(120,180,255,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(wx - 1, wy - 1, ww + 2, wh + 2);
+    // side light bars
+    [w * 0.045, w * 0.955].forEach(function (bx) {
+      var lg = ctx.createLinearGradient(0, h * 0.05, 0, h * 0.75); lg.addColorStop(0, 'rgba(60,140,255,0)'); lg.addColorStop(0.5, 'rgba(60,140,255,0.55)'); lg.addColorStop(1, 'rgba(60,140,255,0)');
+      ctx.fillStyle = lg; ctx.fillRect(bx - 4, h * 0.05, 8, h * 0.7);
+    });
+    // floor reflection
+    var fg = ctx.createLinearGradient(0, h * 0.6, 0, h * 0.8); fg.addColorStop(0, 'rgba(40,100,190,0.18)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = fg; ctx.fillRect(0, h * 0.6, w, h * 0.2);
+    // anchor silhouette
+    var ax = w * 0.3, deskY = h * 0.76, hr = h * 0.052;
+    ctx.fillStyle = '#080b11';
+    ctx.beginPath(); ctx.moveTo(ax - w * 0.1, deskY + 2); ctx.quadraticCurveTo(ax - w * 0.095, h * 0.6, ax - w * 0.04, h * 0.595);
+    ctx.lineTo(ax + w * 0.04, h * 0.595); ctx.quadraticCurveTo(ax + w * 0.095, h * 0.6, ax + w * 0.1, deskY + 2); ctx.closePath(); ctx.fill();
+    ctx.fillRect(ax - hr * 0.35, h * 0.56, hr * 0.7, h * 0.05);
+    ctx.beginPath(); ctx.ellipse(ax, h * 0.525, hr * 0.82, hr, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(130,180,255,0.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(ax, h * 0.525, hr * 0.82, hr, 0, -0.9, 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ax - w * 0.095, h * 0.62); ctx.quadraticCurveTo(ax - w * 0.06, h * 0.6, ax - w * 0.04, h * 0.595); ctx.stroke();
+    // desk
+    var dg = ctx.createLinearGradient(0, deskY, 0, h); dg.addColorStop(0, '#16202e'); dg.addColorStop(0.08, '#0b111a'); dg.addColorStop(1, '#04060a');
+    ctx.fillStyle = dg; ctx.fillRect(0, deskY, w, h - deskY);
+    ctx.fillStyle = 'rgba(255,70,50,0.9)'; ctx.fillRect(0, deskY, w, 3);
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, w * 0.5, deskY, w * 0.5, '255,60,40', 0.07); ctx.globalCompositeOperation = 'source-over';
+    // desk monitors
+    [[0.52, 0.1], [0.66, 0.09]].forEach(function (m) {
+      var mx = w * m[0], mw = w * m[1], my = deskY - h * 0.075;
+      ctx.fillStyle = '#05080d'; ctx.fillRect(mx, my, mw, h * 0.06);
+      ctx.fillStyle = 'rgba(70,150,255,' + (0.35 + 0.1 * Math.sin(S.t * 2 + m[0])) + ')'; ctx.fillRect(mx + 3, my + 3, mw - 6, h * 0.06 - 6);
+    });
+    // overhead lights
+    ctx.globalCompositeOperation = 'lighter';
+    [0.2, 0.5, 0.8].forEach(function (lx) { glow(ctx, w * lx, 0, w * 0.2, '170,210,255', 0.12); });
+    ctx.globalCompositeOperation = 'source-over';
+    if (!S.nested) Scenes.vignette(ctx, w, h, 0.5);
+  });
+
+  global.Scenes = Scenes;
+})(window);
+
+</script>
+<script>
+/* scenes-map.js — seismic monitoring room, lava spreading across the regional map,
+   a city at night as the glow approaches, and the radiation laboratory. */
+(function (global) {
+  'use strict';
+  var Scenes = global.Scenes, H = Scenes.H, TAU = H.TAU, clamp = H.clamp, lerp = H.lerp, glow = H.glow, fbm = H.fbm, rgba = H.rgba;
+  var MONO = '"IBM Plex Mono", ui-monospace, monospace';
+
+  function txt(ctx, s, x, y, size, color, align) {
+    ctx.font = '500 ' + Math.round(size) + 'px ' + MONO; ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.fillText(s, x, y); ctx.textAlign = 'left';
+  }
+  function add(ctx) { ctx.globalCompositeOperation = 'lighter'; }
+  function norm(ctx) { ctx.globalCompositeOperation = 'source-over'; }
+
+  // ---------- seismic room ----------
+  Scenes.define('seismic', function () {
+    var bufs = [], i; for (i = 0; i < 3; i++) { var b = []; for (var j = 0; j < 260; j++) b.push(0); bufs.push(b); }
+    return { bufs: bufs, amp: [0, 0, 0], next: 0.6, ph: 0, dots: [], rings: [], acc: 0 };
+  }, function (ctx, w, h, S, st) {
+    ctx.fillStyle = '#04090b'; ctx.fillRect(0, 0, w, h);
+    var g = ctx.createRadialGradient(w / 2, h * 0.3, 0, w / 2, h * 0.3, w * 0.7); g.addColorStop(0, 'rgba(30,60,50,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    var i, j, k;
+    // update the traces
+    var power = 0.7 + 0.6 * S.prog + (S.beat && S.beat.cue === 'alert' ? 0.3 : 0);
+    if (S.t >= st.next) {
+      for (k = 0; k < 3; k++) st.amp[k] = (0.4 + Math.random() * 0.6) * power * (1 - k * 0.15);
+      st.next = S.t + 1.1 + Math.random() * 1.6;
+      var mx = w * (0.25 + 0.55 * clamp(0.1 + S.prog, 0, 1));
+      for (k = 0; k < 6; k++) st.dots.push({ x: mx + (Math.random() - 0.5) * w * 0.1, y: h * 0.67 + (Math.random() - 0.5) * h * 0.05, a: 1 });
+      st.rings.push({ x: mx, y: h * 0.67, r: 0, a: 0.8 });
+    }
+    var n = Math.max(1, Math.round(S.dt * 60));
+    for (i = 0; i < n; i++) {
+      st.ph += 0.9;
+      for (k = 0; k < 3; k++) {
+        var v = (Math.random() - 0.5) * 0.06 + st.amp[k] * Math.sin(st.ph * (1 + k * 0.17)) * (Math.random() * 0.4 + 0.8);
+        st.amp[k] *= 0.985; st.bufs[k].push(v); st.bufs[k].shift();
+      }
+    }
+    // trace panel
+    var px = w * 0.05, py = h * 0.11, pw = w * 0.9, ph = h * 0.34, rowH = ph / 3;
+    ctx.fillStyle = 'rgba(8,16,16,0.85)'; ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = 'rgba(120,160,150,0.12)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (i = 0; i <= 20; i++) { ctx.moveTo(px + pw * i / 20, py); ctx.lineTo(px + pw * i / 20, py + ph); }
+    for (i = 0; i <= 6; i++) { ctx.moveTo(px, py + ph * i / 6); ctx.lineTo(px + pw, py + ph * i / 6); }
+    ctx.stroke();
+    for (k = 0; k < 3; k++) {
+      var cy = py + rowH * (k + 0.5), buf = st.bufs[k];
+      ctx.beginPath();
+      for (j = 0; j < buf.length; j++) { var x = px + pw * j / (buf.length - 1), y = cy - buf[j] * rowH * 0.45; if (j) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.lineJoin = 'round';
+      add(ctx); ctx.strokeStyle = 'rgba(255,60,40,0.25)'; ctx.lineWidth = 6; ctx.stroke(); norm(ctx);
+      ctx.strokeStyle = '#ff6a4a'; ctx.lineWidth = 1.6; ctx.stroke();
+      txt(ctx, 'HM-0' + (k + 1) + '  BHZ', px + 10, py + rowH * k + 18, Math.max(10, h * 0.022), 'rgba(160,220,200,0.8)');
+    }
+    // readouts
+    var fs = Math.max(11, h * 0.026);
+    txt(ctx, 'MAG ' + (4.1 + 0.7 * S.prog + Math.random() * 0.05).toFixed(1), px + pw - 10, py + ph + fs * 1.4, fs, '#ff7a55', 'right');
+    txt(ctx, 'DEPTH ' + (12.4 - 3 * S.prog).toFixed(1) + ' KM', px + pw * 0.5, py + ph + fs * 1.4, fs, 'rgba(160,220,200,0.85)', 'center');
+    txt(ctx, 'DRIFT +' + (2.4 + 1.6 * S.prog).toFixed(1) + ' KM/H', px, py + ph + fs * 1.4, fs, '#7dff5a');
+    // cross-section
+    var sy = h * 0.53, sx = w * 0.05, sw = w * 0.9, sh = h * 0.2;
+    var gg = ctx.createLinearGradient(0, sy, 0, sy + sh); gg.addColorStop(0, '#14100e'); gg.addColorStop(1, '#0a0707');
+    ctx.fillStyle = gg; ctx.fillRect(sx, sy, sw, sh);
+    ctx.strokeStyle = 'rgba(200,150,110,0.14)';
+    for (i = 1; i < 5; i++) { ctx.beginPath(); for (j = 0; j <= 60; j++) { var xx = sx + sw * j / 60, yy = sy + sh * (0.2 + i * 0.16) + Math.sin(j * 0.4 + i) * 5; if (j) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); } ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(sx, sy + sh * 0.22);
+    for (j = 0; j <= 60; j++) { var mxx = sx + sw * j / 60, d = Math.abs(j / 60 - 0.22); ctx.lineTo(mxx, sy + sh * 0.22 - Math.max(0, 0.18 - d * 0.9) * sh * 1.2 + (fbm(j * 0.3) - 0.5) * 6); }
+    ctx.strokeStyle = 'rgba(220,200,180,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+    // the magma pocket slides sideways
+    var p = clamp(0.1 + S.prog * 0.95, 0, 1), mpx = sx + sw * lerp(0.22, 0.9, p), mpy = sy + sh * (0.74 - Math.sin(p * Math.PI) * 0.08);
+    add(ctx);
+    for (i = 0; i < 24; i++) { var tp = p - i * 0.012; if (tp < 0.1 - 0.0) break; glow(ctx, sx + sw * lerp(0.22, 0.9, tp), sy + sh * (0.74 - Math.sin(tp * Math.PI) * 0.08), sh * 0.06, '255,90,25', 0.28 * (1 - i / 24)); }
+    glow(ctx, sx + sw * 0.22, sy + sh * 0.76, sh * 0.35, '255,70,20', 0.22);
+    glow(ctx, mpx, mpy, sh * 0.34, '255,110,30', 0.6); glow(ctx, mpx, mpy, sh * 0.12, '255,240,180', 0.8);
+    norm(ctx);
+    for (i = st.dots.length - 1; i >= 0; i--) { var d2 = st.dots[i]; d2.a -= S.dt * 0.5; if (d2.a <= 0) { st.dots.splice(i, 1); continue; } ctx.fillStyle = rgba('255,200,120', d2.a); ctx.fillRect(d2.x - 2, d2.y - 2, 4, 4); }
+    for (i = st.rings.length - 1; i >= 0; i--) { var rg = st.rings[i]; rg.r += S.dt * w * 0.12; rg.a -= S.dt * 0.5; if (rg.a <= 0) { st.rings.splice(i, 1); continue; } ctx.strokeStyle = rgba('255,120,60', rg.a); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(rg.x, rg.y, rg.r, rg.r * 0.4, 0, 0, TAU); ctx.stroke(); }
+    txt(ctx, 'CROSS-SECTION: HAMADA TO LOWLANDS', sx + 8, sy + 18, Math.max(10, h * 0.022), 'rgba(200,180,160,0.8)');
+    txt(ctx, 'MAGMA FRONT', mpx, mpy - sh * 0.2, Math.max(10, h * 0.022), '#ffb27a', 'center');
+    if (!S.nested) Scenes.vignette(ctx, w, h, 0.55);
+  });
+
+  // ---------- lava across the map ----------
+  var MAP = (function () {
+    function poly(pts, n) {
+      var segs = [], total = 0, i;
+      for (i = 0; i < pts.length - 1; i++) { var l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); segs.push(l); total += l; }
+      var out = [];
+      for (i = 0; i <= n; i++) {
+        var d = total * i / n, s = 0;
+        while (s < segs.length - 1 && d > segs[s]) { d -= segs[s]; s++; }
+        var f = segs[s] ? d / segs[s] : 0, x = lerp(pts[s][0], pts[s + 1][0], f), y = lerp(pts[s][1], pts[s + 1][1], f);
+        var wob = (fbm(i * 0.18 + pts[0][0] * 9) - 0.5) * 0.03; out.push([x + wob, y - wob * 0.6]);
+      }
+      return out;
+    }
+    var hamada = [0.16, 0.2];
+    function coast(y) { return 0.64 + (fbm(y * 3.1) - 0.5) * 0.3; }
+    var cities = [
+      { name: 'KIRIKAWA', p: [0.36, 0.46], from: 0.1, to: 0.8 },
+      { name: 'PORT ALDANE', p: [coast(0.62) - 0.03, 0.62], from: 0.0, to: 0.75 },
+      { name: 'SUNBECK HEIGHTS', p: [0.27, 0.72], from: 0.25, to: 0.95 }
+    ];
+    cities.forEach(function (c) {
+      var wp = c.name === 'KIRIKAWA' ? [hamada, [0.24, 0.3], [0.3, 0.38], c.p] : c.name === 'PORT ALDANE' ? [hamada, [0.3, 0.24], [0.42, 0.4], [0.5, 0.52], c.p] : [hamada, [0.17, 0.38], [0.2, 0.55], c.p];
+      c.path = poly(wp, 90);
+    });
+    return { hamada: hamada, coast: coast, cities: cities };
+  })();
+
+  Scenes.define('lavamap', function () { return {}; }, function (ctx, w0, h0, S, st) {
+    var i, j, c, w = w0, h = h0;
+    ctx.fillStyle = '#05090e'; ctx.fillRect(0, 0, w0, h0);
+    var sc = 0.66, px0 = w0 * 0.14, py0 = h0 * 0.1, pw0 = w0 * 0.72, ph0 = h0 * 0.6;
+    ctx.save(); ctx.beginPath(); ctx.rect(px0, py0, pw0, ph0); ctx.clip();
+    ctx.translate(px0, py0); ctx.scale(sc, sc); w = pw0 / sc; h = ph0 / sc;
+    ctx.fillStyle = '#05090e'; ctx.fillRect(0, 0, w, h);
+    // land
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    for (i = 0; i <= 60; i++) ctx.lineTo(MAP.coast(i / 60) * w, h * i / 60);
+    ctx.lineTo(0, h); ctx.closePath(); ctx.fillStyle = '#12171a'; ctx.fill();
+    ctx.strokeStyle = 'rgba(130,180,210,0.4)'; ctx.lineWidth = 2; ctx.stroke();
+    for (j = 1; j <= 6; j++) {
+      ctx.beginPath();
+      for (i = 0; i <= 60; i++) { var yy = i / 60, xx = MAP.coast(yy) * w - j * w * 0.055 + (fbm(yy * 4 + j) - 0.5) * w * 0.05; if (i) ctx.lineTo(xx, h * yy); else ctx.moveTo(xx, h * yy); }
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.035 + j * 0.004) + ')'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(120,160,190,0.07)'; ctx.beginPath();
+    for (i = 1; i < 12; i++) { ctx.moveTo(w * i / 12, 0); ctx.lineTo(w * i / 12, h); ctx.moveTo(0, h * i / 8); ctx.lineTo(w, h * i / 8); } ctx.stroke();
+    var P = clamp(0.04 + S.prog * 0.96, 0, 1);
+    // flows and danger zones
+    MAP.cities.forEach(function (city) {
+      var f = clamp((P - city.from) / (city.to - city.from), 0, 1), n = Math.floor(f * (city.path.length - 1));
+      if (n < 1) return;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+      for (var k = 0; k <= n; k++) { var q = city.path[k]; if (k) ctx.lineTo(q[0] * w, q[1] * h); else ctx.moveTo(q[0] * w, q[1] * h); }
+      ctx.strokeStyle = 'rgba(255,40,30,0.12)'; ctx.lineWidth = w * 0.06; ctx.stroke();
+      add(ctx);
+      ctx.strokeStyle = 'rgba(255,70,20,0.3)'; ctx.lineWidth = w * 0.016; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,150,50,0.9)'; ctx.lineWidth = w * 0.006; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,240,180,0.9)'; ctx.lineWidth = w * 0.0022; ctx.stroke();
+      var head = city.path[n]; glow(ctx, head[0] * w, head[1] * h, w * 0.05 * (0.9 + 0.2 * Math.sin(S.t * 6)), '255,120,30', 0.7);
+      norm(ctx);
+    });
+    // evacuation routes
+    ctx.setLineDash([9, 9]); ctx.lineDashOffset = -S.t * 26; ctx.lineWidth = 2;
+    var shelters = [[0.07, 0.86], [0.1, 0.55]];
+    MAP.cities.forEach(function (city, idx) {
+      var f = clamp((P - city.from) / (city.to - city.from), 0, 1);
+      if (f < 0.4) return;
+      var s = shelters[idx === 1 ? 1 : 0];
+      ctx.strokeStyle = 'rgba(125,255,90,0.7)'; ctx.beginPath(); ctx.moveTo(city.p[0] * w, city.p[1] * h);
+      ctx.quadraticCurveTo((city.p[0] + s[0]) * 0.5 * w, (city.p[1] + s[1]) * 0.5 * h - h * 0.08, s[0] * w, s[1] * h); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    var fs = Math.max(10, h0 * 0.019 / sc);
+    shelters.forEach(function (s, i) { ctx.strokeStyle = '#7dff5a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s[0] * w, s[1] * h, fs * 0.5, 0, TAU); ctx.stroke(); txt(ctx, 'SHELTER ' + 'AB'[i], s[0] * w + fs, s[1] * h + 4, fs * 0.85, '#7dff5a'); });
+    // Mountain Hamada
+    var hx = MAP.hamada[0] * w, hy = MAP.hamada[1] * h;
+    for (i = 0; i < 3; i++) { var rp = ((S.t * 0.5 + i / 3) % 1); ctx.strokeStyle = rgba('255,90,30', (1 - rp) * 0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy, rp * w * 0.09, 0, TAU); ctx.stroke(); }
+    ctx.fillStyle = '#ff7a30'; ctx.beginPath(); ctx.moveTo(hx, hy - fs * 1.1); ctx.lineTo(hx - fs, hy + fs * 0.7); ctx.lineTo(hx + fs, hy + fs * 0.7); ctx.closePath(); ctx.fill();
+    txt(ctx, 'MT. HAMADA', hx + fs * 1.4, hy + 4, fs, '#ffb27a');
+    // cities
+    MAP.cities.forEach(function (city) {
+      var f = clamp((P - city.from) / (city.to - city.from), 0, 1), over = f >= 0.97, cxp = city.p[0] * w, cyp = city.p[1] * h;
+      ctx.fillStyle = over ? '#ff3b2e' : '#e8f0f6'; ctx.fillRect(cxp - 4, cyp - 4, 8, 8);
+      if (over) { ctx.strokeStyle = rgba('255,59,46', 0.8 - 0.6 * ((S.t * 1.2) % 1)); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cxp, cyp, 6 + ((S.t * 1.2) % 1) * 24, 0, TAU); ctx.stroke(); }
+      txt(ctx, city.name, cxp + 10, cyp - 6, fs * 0.9, '#e8f0f6');
+      txt(ctx, over ? 'OVERRUN' : (f > 0 ? 'ETA ' + Math.max(1, Math.round((1 - f) * 72)) + ' H' : 'WATCH'), cxp + 10, cyp + fs, fs * 0.85, over ? '#ff5a4a' : (f > 0 ? '#ffb27a' : '#7a8a96'));
+    });
+    // alert box and map label
+    var bw = fs * 17, bx = w * 0.04, by = h * 0.05;
+    ctx.fillStyle = 'rgba(40,6,4,0.85)'; ctx.fillRect(bx, by, bw, fs * 3.3);
+    ctx.fillStyle = '#ff3b2e'; ctx.fillRect(bx, by, 6, fs * 3.3);
+    ctx.fillStyle = '#ffcf4a'; ctx.beginPath(); ctx.moveTo(bx + fs * 1.6, by + fs * 0.6); ctx.lineTo(bx + fs * 0.7, by + fs * 2.4); ctx.lineTo(bx + fs * 2.5, by + fs * 2.4); ctx.closePath(); ctx.fill();
+    txt(ctx, '!', bx + fs * 1.6, by + fs * 2.2, fs * 1.1, '#2a0a06', 'center');
+    txt(ctx, 'EVACUATION ZONE', bx + fs * 3.2, by + fs * 1.3, fs, '#ffe0d8');
+    txt(ctx, 'FICTIONAL ALERT. NOT REAL.', bx + fs * 3.2, by + fs * 2.6, fs * 0.8, '#ff9b8a');
+    txt(ctx, 'REGIONAL MAP (INVENTED)', w - 12, h - 12, fs * 0.85, 'rgba(160,190,210,0.6)', 'right');
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(120,170,200,0.4)'; ctx.lineWidth = 1; ctx.strokeRect(px0, py0, pw0, ph0);
+    if (!S.nested) Scenes.vignette(ctx, w0, h0, 0.45);
+  });
+
+  // ---------- city at night ----------
+  function hash(a, b) { var x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
+  Scenes.define('city', function () {
+    var r = H.mulberry(31), layers = [];
+    [0, 1, 2].forEach(function (L) {
+      var arr = [], x = -20;
+      while (x < 1400) { var bw = 28 + r() * 50 + L * 8, bh = 0.12 + r() * (0.2 + L * 0.06); arr.push({ x: x, w: bw, h: bh, s: r() * 99 }); x += bw + r() * 4; }
+      layers.push(arr);
+    });
+    return { layers: layers, cars: (function () { var c = []; for (var i = 0; i < 46; i++) c.push({ x: r() * 1400, lane: i % 2, sp: 10 + r() * 16 }); return c; })() };
+  }, function (ctx, w, h, S, st) {
+    var p = clamp(S.prog, 0, 1), rad = S.chap && S.chap.n === 5;
+    Scenes.skyGradient(ctx, w, h, '#05060b', '#180a0a', '#3a1208');
+    add(ctx); glow(ctx, w * 0.72, h * 0.58, w * 0.7, '255,80,20', 0.28 + 0.4 * p); norm(ctx);
+    if (rad) { ctx.fillStyle = 'rgba(80,255,110,0.05)'; ctx.fillRect(0, 0, w, h); }
+    // lava ridge approaching
+    var ry = lerp(h * 0.5, h * 0.66, p);
+    ctx.beginPath(); ctx.moveTo(0, h);
+    for (var x = 0; x <= w; x += 8) ctx.lineTo(x, ry - fbm(x * 0.004 + 5) * h * 0.1);
+    ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = '#0d0707'; ctx.fill();
+    add(ctx); ctx.beginPath();
+    for (x = 0; x <= w; x += 8) { var ly = ry - fbm(x * 0.004 + 5) * h * 0.1; if (x) ctx.lineTo(x, ly); else ctx.moveTo(x, ly); }
+    ctx.strokeStyle = 'rgba(255,70,20,0.35)'; ctx.lineWidth = 14 + p * 14; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,170,60,' + (0.7 + 0.2 * Math.sin(S.t * 4)) + ')'; ctx.lineWidth = 3 + p * 3; ctx.stroke(); norm(ctx);
+    // skyline layers
+    var cols = ['#0a0c12', '#07090e', '#040509'], base = [0.8, 0.88, 1.0];
+    [0, 1, 2].forEach(function (L) {
+      var by = h * base[L];
+      st.layers[L].forEach(function (b, bi) {
+        var bx = b.x - ((S.t * (2 + L)) % 40) * 0 , bh = b.h * h;
+        if (bx > w) return;
+        ctx.fillStyle = cols[L]; ctx.fillRect(bx, by - bh, b.w, bh + 2);
+        ctx.fillStyle = 'rgba(255,40,20,' + (0.06 - L * 0.015) * (0.4 + p) + ')'; ctx.fillRect(bx + b.w * 0.6, by - bh, b.w * 0.4, bh);
+        var cell = 8 + L * 2;
+        for (var wy = by - bh + 6; wy < by - 4; wy += cell + 3) for (var wx = bx + 4; wx < bx + b.w - 6; wx += cell) {
+          var hv = hash(wx * 0.37 + b.s, wy * 0.21 + L), off = hash(wx, wy) < p * 0.5 && S.t > 1.5 ? 0 : 1;
+          if (hv > 0.55 && off) { ctx.fillStyle = hv > 0.9 ? 'rgba(255,230,160,0.9)' : 'rgba(255,200,110,' + (0.35 + 0.2 * Math.sin(S.t * 2 + hv * 20)) + ')'; ctx.fillRect(wx, wy, cell * 0.5, cell * 0.6); }
+        }
+      });
+    });
+    // evacuating traffic on the road
+    var roadY = h * 0.955; ctx.fillStyle = '#050608'; ctx.fillRect(0, roadY - 6, w, 24);
+    st.cars.forEach(function (c) {
+      c.x += (c.lane ? -1 : 1) * c.sp * S.dt; if (c.x > w + 20) c.x = -20; if (c.x < -20) c.x = w + 20;
+      ctx.fillStyle = c.lane ? 'rgba(255,60,50,0.95)' : 'rgba(255,240,200,0.95)'; ctx.fillRect(c.x, roadY + (c.lane ? 8 : 0), 5, 3);
+      add(ctx); glow(ctx, c.x + 2, roadY + (c.lane ? 9 : 1), 10, c.lane ? '255,50,40' : '255,230,170', 0.4); norm(ctx);
+    });
+    // sirens
+    var s = Math.sin(S.t * 5.2);
+    if (S.beat && S.beat.mix === 'lava') {
+      add(ctx); ctx.fillStyle = s > 0 ? 'rgba(255,40,30,0.07)' : 'rgba(40,90,255,0.07)'; ctx.fillRect(0, 0, w, h); norm(ctx);
+    }
+    Scenes.ashFall(ctx, w, h, S, st, 0.7, 30);
+    if (rad) {
+      var fs = Math.max(11, h * 0.026);
+      var cy1 = h * 0.16;
+      ctx.fillStyle = 'rgba(0,18,6,0.75)'; ctx.fillRect(w - fs * 12.5, cy1, fs * 11.5, fs * 3.4);
+      ctx.strokeStyle = 'rgba(120,255,90,0.6)'; ctx.strokeRect(w - fs * 12.5, cy1, fs * 11.5, fs * 3.4);
+      txt(ctx, 'CAMP COUNTER', w - fs * 12, cy1 + fs * 1.3, fs, '#7dff5a');
+      txt(ctx, Math.round(4000 + 22000 * p + Math.random() * 300) + ' CPM', w - fs * 12, cy1 + fs * 2.8, fs, '#7dff5a');
+    }
+    if (!S.nested) Scenes.vignette(ctx, w, h, 0.6);
+  });
+
+  // ---------- radiation laboratory ----------
+  Scenes.define('lab', function () {
+    var parts = [], r = H.mulberry(8); for (var i = 0; i < 46; i++) parts.push({ x: r(), y: r(), ph: r() * TAU, sp: 0.3 + r() });
+    return { parts: parts, bars: new Array(40).fill(0.3) };
+  }, function (ctx, w, h, S, st) {
+    var i, fs = Math.max(10, h * 0.024), p = clamp(S.prog, 0, 1);
+    ctx.fillStyle = '#030706'; ctx.fillRect(0, 0, w, h);
+    add(ctx); glow(ctx, w * 0.5, h * 0.48, h * 0.75, '90,255,90', 0.16 + 0.05 * Math.sin(S.t * 2)); glow(ctx, w * 0.5, h * 0.5, h * 0.4, '255,110,30', 0.15); norm(ctx);
+    // bench
+    ctx.fillStyle = '#0a0f0e'; ctx.fillRect(0, h * 0.66, w, h * 0.34); ctx.fillStyle = 'rgba(125,255,90,0.35)'; ctx.fillRect(0, h * 0.66, w, 2);
+    // vial
+    var vw = h * 0.15, vh = h * 0.4, vx = w * 0.5 - vw / 2, vy = h * 0.24;
+    ctx.save(); ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(vx, vy, vw, vh, vw * 0.3); else ctx.rect(vx, vy, vw, vh);
+    ctx.clip();
+    var lg = ctx.createLinearGradient(0, vy + vh * 0.2, 0, vy + vh); lg.addColorStop(0, '#ffd27a'); lg.addColorStop(0.4, '#ff7a1e'); lg.addColorStop(1, '#8a1c06');
+    ctx.fillStyle = '#07100c'; ctx.fillRect(vx, vy, vw, vh);
+    ctx.fillStyle = lg; ctx.fillRect(vx, vy + vh * 0.22 + Math.sin(S.t * 1.5) * 3, vw, vh);
+    add(ctx);
+    st.parts.forEach(function (q) { var qx = vx + q.x * vw, qy = vy + vh * (0.3 + 0.65 * ((q.y + S.t * 0.04 * q.sp) % 1)); glow(ctx, qx + Math.sin(S.t * q.sp + q.ph) * 6, qy, 9, '170,255,90', 0.55); });
+    glow(ctx, vx + vw / 2, vy + vh * 0.6, vw * 0.9, '170,255,90', 0.25 + 0.15 * Math.sin(S.t * 3));
+    norm(ctx); ctx.restore();
+    ctx.strokeStyle = 'rgba(210,235,225,0.5)'; ctx.lineWidth = 2; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(vx, vy, vw, vh, vw * 0.3); else ctx.rect(vx, vy, vw, vh); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(vx + vw * 0.14, vy + vh * 0.08, vw * 0.08, vh * 0.8);
+    ctx.fillStyle = '#2a3330'; ctx.fillRect(vx - 3, vy - h * 0.035, vw + 6, h * 0.04);
+    ctx.fillStyle = 'rgba(230,240,235,0.9)'; ctx.fillRect(vx + vw * 0.15, vy + vh * 0.82, vw * 0.7, h * 0.05);
+    txt(ctx, 'S-04', vx + vw / 2, vy + vh * 0.82 + h * 0.036, fs, '#0a1410', 'center');
+    // spectrum
+    var sx = w * 0.04, sy = h * 0.14, sw = w * 0.26, sh = h * 0.28;
+    ctx.fillStyle = 'rgba(6,16,10,0.85)'; ctx.fillRect(sx, sy, sw, sh); ctx.strokeStyle = 'rgba(125,255,90,0.4)'; ctx.strokeRect(sx, sy, sw, sh);
+    txt(ctx, 'SPECTRUM  SAMPLE S-04', sx + 8, sy + fs * 1.3, fs * 0.85, '#7dff5a');
+    for (i = 0; i < st.bars.length; i++) {
+      var target = 0.12 + 0.35 * fbm(i * 0.45 + S.t * 0.5) + (i === 27 ? 0.5 + 0.1 * Math.sin(S.t * 7) : 0);
+      st.bars[i] += (target - st.bars[i]) * 0.2;
+      var bh2 = st.bars[i] * sh * 0.7, bwid = (sw - 16) / st.bars.length;
+      ctx.fillStyle = i === 27 ? '#ffb02e' : 'rgba(125,255,90,0.75)'; ctx.fillRect(sx + 8 + i * bwid, sy + sh - 8 - bh2, bwid * 0.7, bh2);
+    }
+    if (Math.sin(S.t * 6) > -0.3) txt(ctx, 'UNKNOWN ISOTOPE', sx + sw * 0.6, sy + sh * 0.25, fs * 0.85, '#ffb02e', 'center');
+    // dial
+    var dcx = w * 0.82, dcy = h * 0.35, dr = h * 0.12;
+    ctx.fillStyle = 'rgba(6,16,10,0.85)'; ctx.fillRect(w * 0.68, h * 0.16, w * 0.28, h * 0.3); ctx.strokeStyle = 'rgba(125,255,90,0.4)'; ctx.strokeRect(w * 0.68, h * 0.16, w * 0.28, h * 0.3);
+    ctx.strokeStyle = 'rgba(125,255,90,0.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(dcx, dcy, dr, Math.PI * 0.8, Math.PI * 2.2); ctx.stroke();
+    ctx.lineWidth = 1; for (i = 0; i <= 10; i++) { var ang = Math.PI * 0.8 + (Math.PI * 1.4) * i / 10; ctx.strokeStyle = i > 7 ? '#ff4a3a' : 'rgba(125,255,90,0.7)'; ctx.beginPath(); ctx.moveTo(dcx + Math.cos(ang) * dr * 0.85, dcy + Math.sin(ang) * dr * 0.85); ctx.lineTo(dcx + Math.cos(ang) * dr, dcy + Math.sin(ang) * dr); ctx.stroke(); }
+    var na = Math.PI * 0.8 + Math.PI * 1.4 * clamp(0.72 + 0.2 * p + (Math.random() - 0.5) * 0.05, 0, 1);
+    ctx.strokeStyle = '#ff6a4a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dcx, dcy); ctx.lineTo(dcx + Math.cos(na) * dr * 0.9, dcy + Math.sin(na) * dr * 0.9); ctx.stroke();
+    txt(ctx, Math.round(41000 + 9000 * p + Math.random() * 400) + ' CPM', dcx, dcy + dr * 0.55 + fs, fs * 1.1, '#ff6a4a', 'center');
+    txt(ctx, 'GEIGER', dcx, h * 0.16 + fs * 1.4, fs * 0.85, '#7dff5a', 'center');
+    // decay chart
+    var cx0 = w * 0.04, cy0 = h * 0.45, cw = w * 0.3, ch = h * 0.21;
+    ctx.fillStyle = 'rgba(6,16,10,0.85)'; ctx.fillRect(cx0, cy0, cw, ch); ctx.strokeStyle = 'rgba(125,255,90,0.4)'; ctx.strokeRect(cx0, cy0, cw, ch);
+    txt(ctx, 'DECAY: EXPECTED VS MEASURED', cx0 + 8, cy0 + fs * 1.3, fs * 0.8, '#7dff5a');
+    var reveal = clamp(S.t / 5, 0, 1), steps = 60;
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(190,200,200,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (i = 0; i <= steps * reveal; i++) { var t2 = i / steps; var yv = cy0 + ch * (0.2 + 0.7 * (1 - Math.exp(-t2 * 3))); if (i) ctx.lineTo(cx0 + 8 + (cw - 16) * t2, yv); else ctx.moveTo(cx0 + 8 + (cw - 16) * t2, yv); } ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#ffb02e'; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (i = 0; i <= steps * reveal; i++) { var t3 = i / steps; var ym = cy0 + ch * (0.5 - 0.3 * t3 * t3 + (fbm(i * 0.3) - 0.5) * 0.05); if (i) ctx.lineTo(cx0 + 8 + (cw - 16) * t3, ym); else ctx.moveTo(cx0 + 8 + (cw - 16) * t3, ym); } ctx.stroke();
+    txt(ctx, 'IT IS NOT DECAYING', cx0 + cw - 8, cy0 + ch - 8, fs * 0.8, '#ffb02e', 'right');
+    ctx.fillStyle = scanPatternLab(ctx); ctx.fillRect(0, 0, w, h);
+    if (!S.nested) Scenes.vignette(ctx, w, h, 0.6);
+  });
+  var labScan = null;
+  function scanPatternLab(ctx) {
+    if (labScan) return labScan;
+    var c = document.createElement('canvas'); c.width = 3; c.height = 3; var x = c.getContext('2d'); x.fillStyle = 'rgba(0,30,10,0.18)'; x.fillRect(0, 0, 3, 1);
+    labScan = ctx.createPattern(c, 'repeat'); return labScan;
+  }
+})(window);
+
+</script>
+<script>
+/* scenes-world.js — the interactive world map (dot matrix, spreading danger zones) and Earth from space.
+   The coastlines are rough on purpose and every zone name is invented. */
+(function (global) {
+  'use strict';
+  var Scenes = global.Scenes, H = Scenes.H, TAU = H.TAU, clamp = H.clamp, lerp = H.lerp, glow = H.glow, rgba = H.rgba;
+  var MONO = '"IBM Plex Mono", ui-monospace, monospace';
+
+  var LANDS = [
+    [[-168, 66], [-156, 71], [-125, 70], [-95, 72], [-80, 69], [-62, 60], [-55, 50], [-67, 44], [-76, 35], [-81, 25], [-83, 29], [-90, 29], [-97, 26], [-97, 19], [-91, 18], [-87, 21], [-88, 15], [-83, 9], [-78, 8], [-80, 7], [-86, 11], [-92, 15], [-105, 20], [-110, 24], [-113, 31], [-117, 32], [-124, 40], [-125, 49], [-135, 58], [-150, 60], [-165, 60]],
+    [[-55, 60], [-45, 60], [-20, 70], [-20, 82], [-60, 82], [-70, 76], [-55, 68]],
+    [[-80, 9], [-72, 12], [-62, 10], [-52, 4], [-50, -1], [-35, -6], [-39, -14], [-48, -26], [-58, -36], [-65, -42], [-68, -52], [-72, -52], [-74, -44], [-72, -30], [-70, -18], [-76, -14], [-81, -5], [-80, 0]],
+    [[-10, 36], [-9, 43], [-2, 43.5], [-1, 46], [-4, 48], [2, 51], [8, 54], [10, 58], [5, 62], [14, 68], [28, 71], [41, 67], [60, 69], [80, 73], [105, 77], [130, 72], [160, 70], [180, 68], [180, 63], [163, 58], [156, 51], [143, 52], [140, 46], [135, 43], [130, 35], [126, 38], [122, 40], [121, 31], [119, 24], [110, 20], [108, 12], [104, 9], [100, 14], [97, 17], [94, 19], [88, 22], [80, 15], [77, 8], [73, 18], [68, 24], [57, 25], [51, 24], [56, 17], [44, 13], [39, 21], [35, 28], [34, 31], [36, 36], [27, 37], [26, 40], [23, 36], [19, 40], [16, 38], [12, 42], [8, 44], [3, 43], [-2, 37], [-6, 36]],
+    [[-17, 21], [-10, 30], [-6, 36], [10, 37], [11, 33], [20, 31], [32, 31], [35, 28], [43, 12], [51, 12], [48, 5], [40, -3], [40, -15], [35, -24], [27, -34], [19, -35], [15, -26], [12, -17], [13, -6], [9, 4], [-8, 4], [-17, 14]],
+    [[114, -22], [122, -18], [131, -12], [137, -12], [142, -11], [146, -19], [153, -26], [150, -37], [141, -38], [131, -31], [115, -34]],
+    [[-5, 50], [1, 51], [-1, 56], [-4, 58], [-6, 56]],
+    [[128, 30], [132, 36], [139, 40], [144, 40], [145, 34], [140, 31], [134, 29]]
+  ];
+  function inPoly(x, y, poly) {
+    var c = false, i, j;
+    for (i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  function isLand(lon, lat) { for (var i = 0; i < LANDS.length; i++) if (inPoly(lon, lat, LANDS[i])) return true; return false; }
+  var LAND = []; (function () { for (var lat = 82; lat > -58; lat -= 2.4) for (var lon = -180; lon < 180; lon += 2.4) if (isLand(lon, lat)) LAND.push([lon, lat]); })();
+
+  var LEVEL_RGB = { ORIGIN: '255,70,40', CRITICAL: '255,70,40', SEVERE: '255,140,40', ELEVATED: '255,205,70', WATCH: '140,255,100' };
+  function zoneProgress(S) { return S.zoneP != null ? S.zoneP : clamp(S.prog, 0, 1); }
+
+  // ---------- interactive world map ----------
+  Scenes.define('world', function () { return { markers: [] }; }, function (ctx, w, h, S, st) {
+    var zones = global.HAM.zones, zp = zoneProgress(S), i, j;
+    ctx.fillStyle = '#04070a'; ctx.fillRect(0, 0, w, h);
+    var mw = Math.min(w * 0.95, h * 0.72 * 360 / 138), mh = mw * 138 / 360, mx = (w - mw) / 2, my = (h - mh) / 2 - h * 0.03;
+    function px(lon) { return mx + (lon + 180) / 360 * mw; }
+    function py(lat) { return my + (80 - lat) / 138 * mh; }
+    var g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.6); g.addColorStop(0, 'rgba(20,40,40,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // graticule
+    ctx.strokeStyle = 'rgba(120,160,170,0.07)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (i = -150; i <= 150; i += 30) { ctx.moveTo(px(i), my); ctx.lineTo(px(i), my + mh); }
+    for (i = -40; i <= 80; i += 30) { ctx.moveTo(mx, py(i)); ctx.lineTo(mx + mw, py(i)); }
+    ctx.stroke();
+    // active zones
+    var act = [];
+    zones.forEach(function (z) {
+      if (zp >= z.at) { var r = mw * clamp(0.025 + (zp - z.at) * 0.22, 0, 0.12); act.push({ z: z, x: px(z.lon), y: py(z.lat), r: r }); }
+    });
+    // spread lines from the origin
+    var org = act[0];
+    if (org) {
+      ctx.setLineDash([6, 8]); ctx.lineDashOffset = -S.t * 20; ctx.lineWidth = 1.2;
+      for (i = 1; i < act.length; i++) {
+        ctx.strokeStyle = 'rgba(255,90,50,0.35)'; ctx.beginPath(); ctx.moveTo(org.x, org.y);
+        ctx.quadraticCurveTo((org.x + act[i].x) / 2, Math.min(org.y, act[i].y) - mh * 0.18, act[i].x, act[i].y); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    // land dots
+    var d = mw / 150, size = Math.max(1.6, d * 0.62), n = LAND.length, a, c, lx, ly, dx, dy, dd;
+    for (i = 0; i < n; i++) {
+      lx = px(LAND[i][0]); ly = py(LAND[i][1]); c = 0;
+      for (j = 0; j < act.length; j++) { a = act[j]; dx = lx - a.x; dy = ly - a.y; dd = Math.sqrt(dx * dx + dy * dy) / a.r; if (dd < 1 && 1 - dd > c) c = 1 - dd; }
+      if (c > 0.5) ctx.fillStyle = 'rgba(255,' + Math.round(60 + 90 * (1 - c)) + ',40,0.95)';
+      else if (c > 0) ctx.fillStyle = 'rgba(140,255,90,' + (0.35 + c * 0.9) + ')';
+      else ctx.fillStyle = 'rgba(110,140,155,0.38)';
+      ctx.fillRect(lx, ly, size, size);
+    }
+    // glow over the hottest areas
+    ctx.globalCompositeOperation = 'lighter';
+    act.forEach(function (q) { glow(ctx, q.x, q.y, q.r * 1.3, LEVEL_RGB[q.z.level] || '255,70,40', 0.12 + 0.05 * Math.sin(S.t * 2 + q.r)); });
+    ctx.globalCompositeOperation = 'source-over';
+    // markers
+    st.markers = []; var fs = Math.max(10, h * 0.024), hov = global.Scenes.worldHover && global.Scenes.worldHover.zone;
+    var placed = [];
+    function free(r) {
+      if (r.x < 4 || r.x + r.w > w - 4 || r.y < 4 || r.y + r.h > h - 4) return false;
+      for (var a = 0; a < placed.length; a++) { var o = placed[a]; if (r.x < o.x + o.w + 3 && r.x + r.w + 3 > o.x && r.y < o.y + o.h + 3 && r.y + r.h + 3 > o.y) return false; }
+      return true;
+    }
+    var offs = [[1, -9], [1, 20], [-1, -9], [-1, 20], [1, -30], [1, 40], [-1, -30], [-1, 40], [1, 62], [-1, 62]];
+    act.forEach(function (q) {
+      var rgb = LEVEL_RGB[q.z.level], isH = hov && hov.id === q.z.id, ph = (S.t * 0.6 + q.x * 0.01) % 1;
+      ctx.strokeStyle = rgba(rgb, (1 - ph) * 0.7); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, 6 + ph * (isH ? 26 : 18), 0, TAU); ctx.stroke();
+      ctx.fillStyle = 'rgb(' + rgb + ')'; ctx.beginPath(); ctx.arc(q.x, q.y, isH ? 6 : 4, 0, TAU); ctx.fill();
+      if (isH) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, TAU); ctx.stroke(); }
+      ctx.font = '500 ' + Math.round(fs * 0.85) + 'px ' + MONO;
+      var label = q.z.name.toUpperCase(), tw = ctx.measureText(label).width, th = fs * 0.95, pick = null;
+      for (var oi = 0; oi < offs.length && !pick; oi++) {
+        var side = offs[oi][0], dy = offs[oi][1], rx = side > 0 ? q.x + 10 : q.x - 10 - tw, r = { x: rx - 3, y: q.y + dy - th, w: tw + 6, h: th + 4, tx: rx, ty: q.y + dy };
+        if (free(r)) pick = r;
+      }
+      if (!pick) pick = { x: q.x + 7, y: q.y - 9 - th, w: tw + 6, h: th + 4, tx: q.x + 10, ty: q.y - 9 };
+      placed.push(pick);
+      ctx.fillStyle = 'rgba(4,8,10,0.62)'; ctx.fillRect(pick.x, pick.y, pick.w, pick.h);
+      ctx.fillStyle = isH ? '#fff' : 'rgba(230,240,245,0.92)'; ctx.fillText(label, pick.tx, pick.ty);
+      st.markers.push({ zone: q.z, x: q.x, y: q.y });
+    });
+    // titles and legend
+    ctx.font = '500 ' + Math.round(fs) + 'px ' + MONO; ctx.fillStyle = '#7dff5a'; ctx.fillText('GLOBAL CONTAMINATION MODEL', w * 0.04, h * 0.2);
+    ctx.fillStyle = 'rgba(160,190,200,0.7)'; ctx.font = '500 ' + Math.round(fs * 0.8) + 'px ' + MONO; ctx.fillText('FICTIONAL MAP. EVERY ZONE IS INVENTED.', w * 0.04, h * 0.2 + fs * 1.4);
+    var lg = [['CRITICAL', '255,70,40'], ['SEVERE', '255,140,40'], ['ELEVATED', '255,205,70'], ['WATCH', '140,255,100']];
+    lg.forEach(function (l, k) { var ly2 = h * 0.52 + k * fs * 1.7, lx2 = w * 0.04; ctx.fillStyle = 'rgb(' + l[1] + ')'; ctx.fillRect(lx2, ly2, fs * 0.7, fs * 0.7); ctx.fillStyle = 'rgba(210,225,230,0.85)'; ctx.fillText(l[0], lx2 + fs, ly2 + fs * 0.65); });
+    if (!S.nested) Scenes.vignette(ctx, w, h, 0.45);
+  }, { nocam: true });
+
+  // nearest marker to a point in canvas pixels
+  Scenes.worldHit = function (x, y) {
+    var st = Scenes.state('world'), best = null, bd = 34;
+    (st.markers || []).forEach(function (m) { var dd = Math.hypot(m.x - x, m.y - y); if (dd < bd) { bd = dd; best = m; } });
+    return best;
+  };
+
+  // ---------- Earth from space ----------
+  Scenes.define('earth', function () {
+    var r = H.mulberry(77), stars = [], land = [], i;
+    for (i = 0; i < 260; i++) stars.push([r(), r() * 0.8, 0.4 + r() * 1.3, r() * TAU]);
+    for (var lat = 82; lat > -58; lat -= 1.3) for (var lon = -180; lon < 180; lon += 1.3) {
+      if (!isLand(lon, lat)) continue;
+      var la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+      land.push([Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]);
+    }
+    return { stars: stars, land: land };
+  }, function (ctx, w, h, S, st) {
+    var zones = global.HAM.zones, ep = clamp(0.55 + 0.45 * clamp(S.prog, 0, 1), 0, 1), i, j;
+    ctx.fillStyle = '#010204'; ctx.fillRect(0, 0, w, h);
+    st.stars.forEach(function (s) { ctx.fillStyle = 'rgba(220,230,255,' + (0.3 + 0.4 * Math.sin(S.t * 0.8 + s[3])) + ')'; ctx.fillRect(s[0] * w, s[1] * h, s[2], s[2]); });
+    var R = Math.min(h * 0.4, w * 0.4), cx = w * 0.5, cy = h * 0.58, tilt = 0.45, l0 = (140 - S.t * 0.6) * Math.PI / 180;
+    var ag = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.2);
+    ag.addColorStop(0, 'rgba(255,90,50,' + (0.2 + 0.12 * ep) + ')'); ag.addColorStop(0.3, 'rgba(90,150,255,0.14)'); ag.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = ag; ctx.fillRect(0, 0, w, h);
+    var bg = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+    bg.addColorStop(0, '#0e202c'); bg.addColorStop(1, '#010305');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+    var zv = zones.map(function (z) {
+      var la = z.lat * Math.PI / 180, lo = z.lon * Math.PI / 180, rad = 0.06 + Math.max(0, ep - z.at * 0.6) * 0.3;
+      return { x: Math.cos(la) * Math.sin(lo), y: Math.sin(la), z: Math.cos(la) * Math.cos(lo), cr: Math.cos(rad), on: ep >= z.at * 0.6 };
+    }).filter(function (z) { return z.on; });
+    var ct = Math.cos(tilt), stt = Math.sin(tilt), cl = Math.cos(l0), sl = Math.sin(l0), ds = Math.max(1.4, R * 0.0045), L = st.land;
+    for (i = 0; i < L.length; i++) {
+      var ux = L[i][0], uy = L[i][1], uz = L[i][2];
+      var x = ux * cl - uz * sl, z = uz * cl + ux * sl, y2 = uy * ct - z * stt, z2 = uy * stt + z * ct;
+      if (z2 <= 0.02) continue;
+      var sh = Math.max(0.12, -0.45 * x + 0.35 * y2 + 0.8 * z2), c = 0;
+      for (j = 0; j < zv.length; j++) {
+        var dot = ux * zv[j].x + uy * zv[j].y + uz * zv[j].z;
+        if (dot > zv[j].cr) { var cc = (dot - zv[j].cr) / (1 - zv[j].cr); if (cc > c) c = cc; }
+      }
+      if (c > 0.45) ctx.fillStyle = 'rgba(255,' + Math.round(60 + 80 * (1 - c)) + ',40,' + Math.min(1, 0.55 + sh * 0.5) + ')';
+      else if (c > 0) ctx.fillStyle = 'rgba(140,255,90,' + (0.3 + c * 0.9) * sh + ')';
+      else ctx.fillStyle = 'rgba(105,145,165,' + 0.8 * sh + ')';
+      var sz = ds * (0.7 + z2 * 0.5);
+      ctx.fillRect(cx + x * R, cy - y2 * R, sz, sz);
+    }
+    // the wound where Hamada is
+    var hz = zones[0], hl = hz.lat * Math.PI / 180, ho = hz.lon * Math.PI / 180;
+    var hx0 = Math.cos(hl) * Math.sin(ho), hy0 = Math.sin(hl), hz0 = Math.cos(hl) * Math.cos(ho);
+    var hx = hx0 * cl - hz0 * sl, hzz = hz0 * cl + hx0 * sl, hy2 = hy0 * ct - hzz * stt, hz2 = hy0 * stt + hzz * ct;
+    ctx.globalCompositeOperation = 'lighter';
+    if (hz2 > 0) glow(ctx, cx + hx * R, cy - hy2 * R, R * 0.28, '255,80,30', (0.4 + 0.15 * Math.sin(S.t * 2)) * hz2);
+    var rg = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.03); rg.addColorStop(0, 'rgba(255,70,40,0)'); rg.addColorStop(1, 'rgba(255,90,60,' + (0.15 + 0.2 * ep) + ')');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, R * 1.03, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    if (!S.nested) Scenes.vignette(ctx, w, h, 0.6);
+  });
+})(window);
+
+</script>
+<script>
+/* panel.js — the Voices and import screen, and the voice check on the title screen. */
+(function (global) {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var hooks = { onOpen: null, onClose: null };
+
+  function warn(text) { var w = $('panelWarn'); w.textContent = text || ''; w.hidden = !text; w.className = 'note warn'; }
+  function say(text) { $('clipMsg').textContent = text || ''; }
+  function isOpen() { return !$('panel').hidden; }
+
+  function renderCast() {
+    var rows = $('castRows'), devs = Voices.deviceVoices();
+    rows.innerHTML = '';
+    if (!Voices.supported) warn('This browser has no speech support, so the four device voices cannot play. Try Safari, Chrome or Edge. Imported recordings still work.');
+    Voices.status().forEach(function (s) {
+      var r = el('div', 'rowc'), nm = el('div', 'nm', s.label);
+      nm.appendChild(el('small', null, 'Chosen voice: ' + s.want));
+      nm.appendChild(el('span', 'chip ' + (s.found ? 'ok' : 'no'), s.found ? (s.custom ? 'USING ' + s.voice.name.toUpperCase() : 'FOUND ON THIS DEVICE') : 'NOT FOUND ON THIS DEVICE'));
+      var sel = el('select'); sel.id = 'sel-' + s.role; sel.setAttribute('aria-label', 'Voice for ' + s.label);
+      var o0 = el('option', null, 'Use ' + s.want + ' (your chosen voice)'); o0.value = ''; sel.appendChild(o0);
+      var grp = el('optgroup'); grp.label = 'Or pick another voice on this device';
+      devs.forEach(function (v) { var o = el('option', null, v.name + ' (' + v.lang + ')'); o.value = v.voiceURI; grp.appendChild(o); });
+      if (devs.length) sel.appendChild(grp);
+      sel.value = Voices.getOverride(s.role);
+      sel.addEventListener('change', function () { Voices.setOverride(s.role, sel.value); });
+      var b = el('div', 'btns'), t = el('button', 'btn', 'Test'); t.type = 'button';
+      t.addEventListener('click', function () {
+        Voices.cancel();
+        var h = Voices.test(s.role);
+        if (h.silent) warn(s.want + ' was not found on this device, so there is nothing to play. Download it in Settings > Accessibility > Spoken Content > Voices, then reload this page.');
+        else warn('');
+      });
+      b.appendChild(t);
+      r.appendChild(nm); r.appendChild(sel); r.appendChild(b); rows.appendChild(r);
+    });
+  }
+
+  function renderClips() {
+    var rows = $('clipRows'); rows.innerHTML = '';
+    HAM.clipSlots.forEach(function (slot, i) {
+      var r = el('div', 'rowc'), nm = el('div', 'nm', 'Line ' + (i + 1)), info = Voices.clipInfo(slot.id);
+      nm.appendChild(el('small', null, '“' + slot.text + '”'));
+      nm.appendChild(el('span', 'chip ' + (info ? 'ok' : 'no'), info ? 'IMPORTED: ' + info.name : 'MISSING'));
+      var inp = el('input'); inp.type = 'file'; inp.accept = 'audio/*'; inp.id = 'clip-' + slot.id; inp.setAttribute('aria-label', 'Recording for line ' + (i + 1));
+      inp.addEventListener('change', function () { if (inp.files && inp.files[0]) importOne(slot.id, inp.files[0]); });
+      var b = el('div', 'btns'), p = el('button', 'btn', 'Play'), d = el('button', 'btn', 'Remove');
+      p.type = 'button'; d.type = 'button'; p.disabled = d.disabled = !info;
+      p.addEventListener('click', function () { Voices.cancel(); Voices.prepareClip(slot.id).then(function (dur) { if (dur) Voices.playClip(slot.id); }); });
+      d.addEventListener('click', function () { Voices.removeClip(slot.id); say('Removed the recording for line ' + (i + 1) + '.'); });
+      b.appendChild(p); b.appendChild(d);
+      r.appendChild(nm); r.appendChild(inp); r.appendChild(b); rows.appendChild(r);
+    });
+  }
+
+  function importOne(id, file) {
+    say('Reading ' + file.name + '...');
+    return Voices.importClip(id, file).then(function (res) {
+      say(res.ok ? 'Imported ' + file.name + ' (' + res.duration.toFixed(1) + ' s).' : res.error);
+    });
+  }
+
+  function render() { renderCast(); renderClips(); }
+
+  function renderIntro() {
+    var ul = $('introCheck'); ul.innerHTML = '';
+    Voices.status().forEach(function (s) {
+      var li = el('li', s.found ? 'ok' : 'no', (s.found ? '✓ ' : '✗ ') + s.want + ' (' + s.label.toLowerCase() + ')' + (s.found ? '' : ': not found on this device'));
+      ul.appendChild(li);
+    });
+    var n = HAM.clipSlots.filter(function (s) { return Voices.hasClip(s.id); }).length;
+    ul.appendChild(el('li', n === HAM.clipSlots.length ? 'ok' : 'no', (n === HAM.clipSlots.length ? '✓ ' : '✗ ') + 'Your own voice: ' + n + ' of ' + HAM.clipSlots.length + ' lines imported'));
+  }
+
+  function open() { Voices.refresh(); render(); $('panel').hidden = false; $('panel').scrollTop = 0; if (hooks.onOpen) hooks.onOpen(); }
+  function close() { $('panel').hidden = true; renderIntro(); if (hooks.onClose) hooks.onClose(); }
+
+  function init() {
+    $('bPanelClose').addEventListener('click', close);
+    $('clipMulti').addEventListener('change', function (e) {
+      var files = Array.prototype.slice.call(e.target.files || []).sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+      if (!files.length) return;
+      files = files.slice(0, HAM.clipSlots.length);
+      var chain = Promise.resolve(), ok = 0;
+      files.forEach(function (f, i) { chain = chain.then(function () { return Voices.importClip(HAM.clipSlots[i].id, f).then(function (r) { if (r.ok) ok++; }); }); });
+      chain.then(function () { say('Imported ' + ok + ' of ' + files.length + ' files, matched to lines 1 to ' + files.length + ' in filename order.'); });
+    });
+    Voices.onChange(function () { if (isOpen()) { var a = document.activeElement; if (a && a.tagName === 'SELECT') return; render(); } renderIntro(); });
+    renderIntro();
+  }
+
+  global.Panel = { init: init, open: open, close: close, renderIntro: renderIntro, hooks: hooks, isOpen: isOpen };
+})(window);
+
+</script>
+<script>
+/* app.js — the player. Runs the story beat by beat: scene, graphics, sound design, then the narrator. */
+(function (global) {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var story = HAM.chapters, MIX = HAM.mix, Scenes = global.Scenes;
+  var stage = $('stage'), canvas = $('view'), ctx = canvas.getContext('2d');
+  var W = 0, Hh = 0, dpr = 1, quality = 1, slow = 0, lastNow = performance.now();
+  var S = { t: 0, tb: 0, dt: 0, prog: 0, flash: 0, beat: null, chap: null, nested: false, zoneP: null };
+  var P = { ci: 0, bi: 0, token: 0, playing: false, started: false, ended: false, explore: false, scene: null, beatDur: 4, cancel: [], wasPlaying: false, resumeAfterPanel: false, cdT: 0, cdOn: false, sub: null, tickCi: -1, idleAt: 0 };
+  var totalBeats = story.reduce(function (n, c) { return n + c.beats.length; }, 0);
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+
+  // ---------- timing helpers ----------
+  function wait(ms) {
+    return new Promise(function (res) {
+      var t = setTimeout(done, ms);
+      function done() { clearTimeout(t); var i = P.cancel.indexOf(done); if (i >= 0) P.cancel.splice(i, 1); res(); }
+      P.cancel.push(done);
+    });
+  }
+  function stopRun() {
+    P.token++;
+    var c = P.cancel.slice(); P.cancel = []; c.forEach(function (f) { f(); });
+    Voices.cancel();
+    Sfx.duck(false);
+  }
+
+  // ---------- broadcast graphics ----------
+  function setText(id, t) { $(id).textContent = t; }
+  function show(id, on) { $(id).classList.toggle('show', !!on); }
+  function hideGraphics() {
+    show('banner', false); show('lower', false); show('card', false);
+    $('subs').innerHTML = ''; P.sub = null;
+  }
+  function setTicker(c) {
+    if (P.tickCi === c.n) return; P.tickCi = c.n;
+    var tr = $('tickerTrack'); tr.innerHTML = '';
+    for (var k = 0; k < 2; k++) c.ticker.forEach(function (t) { var s = document.createElement('span'); s.textContent = t; tr.appendChild(s); });
+  }
+  function defaultLower(b) {
+    if (b.lt) return b.lt;
+    if (b.who === 'anchor') return ['STUDIO ANCHOR', 'KESTREL WORLD NEWS'];
+    return null;
+  }
+  function setHud(b, c) {
+    var arch = !!b.archive;
+    $('live').classList.toggle('arch', arch); setText('liveText', arch ? 'ARCHIVE' : 'LIVE');
+    setText('clock', (c.year === '1997' ? 'JUN 1997' : '2026') + '  ' + tc());
+    setTicker(c);
+    var tag = b.who === 'alert' ? 'EMERGENCY ALERT' : arch ? 'ARCHIVE' : (b.who === 'archive' ? 'DEVELOPING' : 'BREAKING NEWS');
+    show('banner', false);
+    if (b.hl) { setText('bannerTag', tag); setText('bannerText', b.hl); setTimeout(function () { if (S.beat === b) show('banner', true); }, 60); }
+    var lt = defaultLower(b); show('lower', false);
+    if (lt) { setText('lowerA', lt[0]); setText('lowerB', lt[1]); setTimeout(function () { if (S.beat === b) show('lower', true); }, 260); }
+    stage.classList.toggle('clean', !!b.clean);
+    var cd = $('countdown'); P.cdOn = !!b.countdown; cd.classList.toggle('show', P.cdOn);
+    if (P.cdOn) { cd.classList.remove('glitch'); void cd.offsetWidth; cd.classList.add('glitch'); }
+    var card = $('card'); show('card', false);
+    if (b.card || b.endcard) { setText('card', b.endcard ? '8 YEARS REMAINING.' : b.card); setTimeout(function () { if (S.beat === b) show('card', true); }, 80); }
+  }
+  var t0 = 0;
+  function tc() { var s = Math.floor((performance.now() - t0) / 1000); return pad(Math.floor(s / 60), 2) + ':' + pad(s % 60, 2); }
+  function pad(n, l) { n = String(n); while (n.length < l) n = '0' + n; return n; }
+  var YS = 365.25 * 86400;
+  function cdRender() {
+    var rem = Math.max(0, 8 * YS - P.cdT), y = Math.floor(rem / YS); rem -= y * YS;
+    var d = Math.floor(rem / 86400); rem -= d * 86400; var h = Math.floor(rem / 3600); rem -= h * 3600; var m = Math.floor(rem / 60), s = Math.floor(rem - m * 60);
+    setText('cdY', pad(y, 2)); setText('cdD', pad(d, 3)); setText('cdH', pad(h, 2)); setText('cdM', pad(m, 2)); setText('cdS', pad(s, 2));
+  }
+
+  // ---------- subtitles ----------
+  function buildSubs(label, text, note) {
+    var box = $('subs'); box.innerHTML = '';
+    var who = document.createElement('span'); who.className = 'who'; who.textContent = label; box.appendChild(who);
+    var line = document.createElement('span'); line.className = 'line'; var words = text.split(/\s+/), spans = [];
+    words.forEach(function (w, i) { var s = document.createElement('span'); s.className = 'w'; s.textContent = w + (i < words.length - 1 ? ' ' : ''); line.appendChild(s); spans.push(s); });
+    box.appendChild(line);
+    if (note) { var n = document.createElement('span'); n.className = 'miss'; n.textContent = note; box.appendChild(n); }
+    P.sub = { spans: spans, n: spans.length, idx: -1, bIdx: -1, hasB: false, len: Math.max(1, text.length) };
+  }
+  function updateSubs() {
+    var s = P.sub; if (!s) return;
+    var idx = s.hasB ? s.bIdx : Math.floor(clamp(S.tb / Math.max(0.5, P.beatDur), 0, 1) * s.n);
+    if (idx === s.idx) return; s.idx = idx;
+    for (var i = 0; i < s.n; i++) s.spans[i].classList.toggle('on', i <= idx);
+  }
+
+  // ---------- story runner ----------
+  async function chapterIntro(ci, c, tk) {
+    var first = c.beats[0];
+    hideGraphics(); stage.classList.remove('clean'); show('countdown', false); P.cdOn = false;
+    $('fade').classList.add('on'); await wait(650); if (tk !== P.token) return;
+    setText('chNum', ci < story.length - 1 ? 'CHAPTER ' + c.n : 'FINAL CHAPTER'); setText('chName', c.title); setText('chYear', c.year === 'AFTER' ? '' : c.year);
+    show('chTitle', true); Sfx.apply(MIX[first.mix] || {}, 0.6); Sfx.cue('sting');
+    if (P.scene !== first.scene) { Scenes.enter(first.scene); P.scene = first.scene; S.t = 0; }
+    S.beat = first; S.chap = c; S.tb = 0; S.prog = 0; setTicker(c);
+    await wait(3200); if (tk !== P.token) return;
+    show('chTitle', false); $('fade').classList.remove('on'); await wait(500);
+  }
+
+  async function playBeat(ci, bi, b, c, tk) {
+    P.ci = ci; P.bi = bi;
+    if (P.scene !== b.scene) { Scenes.enter(b.scene); P.scene = b.scene; S.t = 0; }
+    S.beat = b; S.chap = c; S.tb = 0;
+    setHud(b, c);
+    Sfx.apply(MIX[b.mix] || {}, 1.2); if (b.cue) Sfx.cue(b.cue);
+    var label = (b.lt && b.lt[0]) || (b.who ? Voices.ROLES[b.who].label : ''), h = null, d = 0, note = '';
+    if (!b.who) {
+      P.beatDur = b.hold || 2; $('subs').innerHTML = ''; P.sub = null;
+      await wait(P.beatDur * 1000);
+    } else if (b.who === 'me') {
+      d = Voices.hasClip(b.clip) ? await Voices.prepareClip(b.clip) : 0; if (tk !== P.token) return;
+      if (d > 0) {
+        P.beatDur = d; buildSubs('Your voice', b.text); Sfx.duck(true); h = Voices.playClip(b.clip);
+        await h.done;
+      } else {
+        P.beatDur = 3.6; buildSubs('Your voice', b.text, 'No recording imported for this line. Open Voices to add it.');
+        await wait(3600);
+      }
+    } else {
+      var say = b.say || b.text, sp = Voices.ROLES[b.who];
+      h = null; await wait(60); if (tk !== P.token) return;
+      Sfx.duck(true);
+      h = Voices.speak(b.who, say, { onBoundary: function (ci2) { if (!P.sub) return; P.sub.hasB = true; P.sub.bIdx = Math.min(P.sub.n - 1, Math.floor(ci2 / Math.max(1, say.length) * P.sub.n)); } });
+      P.beatDur = h.est;
+      note = h.silent ? (h.reason === 'missing' ? sp.want + ' was not found on this device. Open Voices to choose it. Showing subtitles only.' : 'This browser has no speech support. Showing subtitles only.') : '';
+      buildSubs(label, b.text, note);
+      await h.done;
+    }
+    if (tk !== P.token) return;
+    Sfx.duck(false);
+    if (P.sub) { P.sub.hasB = false; P.sub.idx = -1; P.sub.spans.forEach(function (s) { s.classList.add('on'); }); P.sub.idx = 999; }
+    await wait((b.hold != null ? b.hold : 0.7) * 1000);
+  }
+
+  async function run(ci, bi) {
+    stopRun();
+    var tk = P.token;
+    $('fade').classList.remove('on'); show('chTitle', false);
+    P.playing = true; P.ended = false; P.started = true; syncUI();
+    try {
+      while (tk === P.token) {
+        var c = story[ci];
+        P.ci = ci; P.bi = bi; syncUI();
+        if (bi === 0) { await chapterIntro(ci, c, tk); if (tk !== P.token) return; }
+        await playBeat(ci, bi, c.beats[bi], c, tk);
+        if (tk !== P.token) return;
+        bi++;
+        if (bi >= c.beats.length) { ci++; bi = 0; if (ci >= story.length) { finish(); return; } }
+      }
+    } catch (e) { if (global.console) console.error(e); }
+  }
+  function pause() { stopRun(); P.playing = false; Sfx.apply({ drone: 0.1 }, 0.4); syncUI(); }
+  function resume() { run(P.ci, P.bi); }
+  function finish() {
+    P.playing = false; P.ended = true; Sfx.duck(false); syncUI();
+    $('end').hidden = false; $('subs').innerHTML = ''; P.sub = null;
+  }
+  function jump(ci, bi) {
+    ci = clamp(ci, 0, story.length - 1); P.explore = false; $('end').hidden = true; $('menu').hidden = true; hideTip();
+    if (!P.started) { $('intro').hidden = true; resetCountdown(); }
+    run(ci, bi || 0);
+  }
+  function resetCountdown() { P.cdT = 0; t0 = performance.now(); }
+  function begin() {
+    Sfx.ensure(); Sfx.resume(); Voices.refresh();
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+    $('intro').hidden = true; resetCountdown(); run(0, 0);
+  }
+  function replay() { $('end').hidden = true; resetCountdown(); run(0, 0); }
+
+  // ---------- interactive map ----------
+  function enterExplore() {
+    P.resumeAfterPanel = false;
+    if (P.explore) return;
+    P.wasPlaying = P.playing; stopRun(); P.playing = false; P.explore = true;
+    $('intro').hidden = true; $('end').hidden = true; $('menu').hidden = true;
+    hideGraphics(); show('countdown', false); P.cdOn = false; stage.classList.remove('clean');
+    Sfx.ensure(); Sfx.resume(); Sfx.apply({ drone: 0.35, tension: 0.3, geiger: 0.25 }, 1);
+    Scenes.enter('world'); P.scene = 'world'; S.t = 0; S.beat = { who: null }; S.chap = null; S.zoneP = 1; S.prog = 1;
+    $('live').classList.remove('arch'); setText('liveText', 'MAP'); setText('clock', 'FICTIONAL MAP');
+    syncUI();
+  }
+  function exitExplore() {
+    P.explore = false; S.zoneP = null; hideTip(); global.Scenes.worldHover = null;
+    if (!P.started) { $('intro').hidden = false; P.scene = null; Sfx.apply({}, 0.5); }
+    else if (P.ended) { $('end').hidden = false; }
+    else resume();
+    syncUI();
+  }
+  function showTip(m) {
+    var z = m.zone, tip = $('tip');
+    tip.textContent = '';
+    var b = document.createElement('b'); b.textContent = z.name; tip.appendChild(b);
+    var em = document.createElement('em'); em.textContent = z.level + '  |  ETA: ' + z.eta; tip.appendChild(em);
+    var p = document.createElement('div'); p.textContent = z.note; tip.appendChild(p);
+    tip.hidden = false;
+    tip.style.left = Math.max(8, Math.min(W - 296, m.x + 16)) + 'px'; tip.style.top = Math.max(8, Math.min(Hh - 150, m.y - 20)) + 'px';
+  }
+  function hideTip() { $('tip').hidden = true; }
+  function onPointer(e) {
+    if (P.scene !== 'world') { hideTip(); return; }
+    var r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, m = Scenes.worldHit(x, y);
+    global.Scenes.worldHover = m ? { zone: m.zone } : null;
+    if (m) showTip(m); else hideTip();
+    canvas.style.cursor = m ? 'pointer' : 'default';
+  }
+
+  // ---------- UI ----------
+  function syncUI() {
+    var b = $('bPlay');
+    b.textContent = P.ended ? 'Replay' : P.playing ? 'Pause' : 'Play'; b.setAttribute('aria-label', b.textContent);
+    b.hidden = P.explore;
+    $('bPrev').hidden = $('bNext').hidden = $('bChapters').hidden = P.explore;
+    $('bMap').textContent = P.explore ? 'Close map' : 'Map';
+    document.querySelectorAll('.menu button').forEach(function (m, i) { m.classList.toggle('cur', i === P.ci); });
+    poke();
+  }
+  function poke() {
+    stage.classList.remove('idle'); clearTimeout(P.idleT);
+    if (P.playing || P.explore) P.idleT = setTimeout(function () { if (($('menu').hidden) && !Panel.isOpen()) stage.classList.add('idle'); }, 3500);
+  }
+  function buildMenu() {
+    var m = $('menu'); m.innerHTML = '';
+    story.forEach(function (c, i) {
+      var b = document.createElement('button'); b.type = 'button';
+      var s = document.createElement('small'); s.textContent = i < story.length - 1 ? 'CH ' + c.n : 'FINAL';
+      b.appendChild(s); b.appendChild(document.createTextNode(c.title));
+      b.addEventListener('click', function () { jump(i, 0); });
+      m.appendChild(b);
+    });
+    var marks = $('barMarks'), run = 0; marks.innerHTML = '';
+    story.forEach(function (c, i) { if (i) { var k = document.createElement('b'); k.style.left = (run / totalBeats * 100) + '%'; marks.appendChild(k); } run += c.beats.length; });
+  }
+  function globalIndex() { var n = 0; for (var i = 0; i < P.ci; i++) n += story[i].beats.length; return n + P.bi; }
+  function toggleFull() {
+    var d = document;
+    if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+    var rq = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    if (rq) { var p = rq.call(stage); if (p && p.catch) p.catch(function () { stage.classList.toggle('idle'); }); } else stage.classList.toggle('idle');
+  }
+  function bindUI() {
+    $('bBegin').addEventListener('click', begin);
+    $('bIntroVoices').addEventListener('click', function () { Panel.open(); });
+    $('bPlay').addEventListener('click', function () { if (P.ended) replay(); else if (P.playing) pause(); else resume(); });
+    $('bPrev').addEventListener('click', function () { jump(P.bi > 1 ? P.ci : Math.max(0, P.ci - 1), 0); });
+    $('bNext').addEventListener('click', function () { jump(Math.min(story.length - 1, P.ci + 1), 0); });
+    $('bChapters').addEventListener('click', function () { var m = $('menu'); m.hidden = !m.hidden; poke(); });
+    $('bCC').addEventListener('click', function () { var on = $('subs').classList.toggle('off'); $('bCC').setAttribute('aria-pressed', on ? 'false' : 'true'); ls('hamada.cc', on ? '0' : '1'); });
+    $('bMap').addEventListener('click', function () { if (P.explore) exitExplore(); else enterExplore(); });
+    $('bEndMap').addEventListener('click', enterExplore);
+    $('bReplay').addEventListener('click', replay);
+    $('bVoices').addEventListener('click', function () { Panel.open(); });
+    $('bFull').addEventListener('click', toggleFull);
+    $('volVoice').addEventListener('input', function (e) { Voices.setVolume(+e.target.value); ls('hamada.vv', e.target.value); });
+    $('volFx').addEventListener('input', function (e) { Sfx.setVolume('effects', +e.target.value); ls('hamada.vf', e.target.value); });
+    $('bar').addEventListener('click', function (e) {
+      var r = $('bar').getBoundingClientRect(), f = clamp((e.clientX - r.left) / r.width, 0, 0.999), g = Math.floor(f * totalBeats), ci = 0;
+      while (ci < story.length - 1 && g >= story[ci].beats.length) { g -= story[ci].beats.length; ci++; }
+      jump(ci, g);
+    });
+    ['pointermove', 'pointerdown', 'keydown'].forEach(function (ev) { stage.addEventListener(ev, poke); });
+    canvas.addEventListener('pointermove', onPointer); canvas.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', function (e) {
+      if (Panel.isOpen() || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') { e.preventDefault(); if (!P.started) begin(); else $('bPlay').click(); }
+      else if (e.key === 'ArrowRight' && P.started) $('bNext').click();
+      else if (e.key === 'ArrowLeft' && P.started) $('bPrev').click();
+      else if (e.key === 'c' || e.key === 'C') $('bCC').click();
+      else if (e.key === 'f' || e.key === 'F') toggleFull();
+      else if (e.key === 'm' || e.key === 'M') $('bMap').click();
+    });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && P.playing) pause(); });
+    Panel.hooks.onOpen = function () { P.resumeAfterPanel = P.playing; if (P.playing) pause(); };
+    Panel.hooks.onClose = function () { if (P.resumeAfterPanel) { P.resumeAfterPanel = false; resume(); } };
+    var cc = ls('hamada.cc'); if (cc === '0') { $('subs').classList.add('off'); $('bCC').setAttribute('aria-pressed', 'false'); }
+    var vv = ls('hamada.vv'), vf = ls('hamada.vf');
+    if (vv != null) { $('volVoice').value = vv; Voices.setVolume(+vv); }
+    if (vf != null) { $('volFx').value = vf; Sfx.setVolume('effects', +vf); }
+    window.addEventListener('resize', resize); window.addEventListener('orientationchange', function () { setTimeout(resize, 250); });
+  }
+
+  // ---------- rendering ----------
+  function resize() {
+    W = stage.clientWidth || window.innerWidth; Hh = stage.clientHeight || window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5) * quality;
+    canvas.width = Math.max(2, Math.round(W * dpr)); canvas.height = Math.max(2, Math.round(Hh * dpr));
+  }
+  function camFor(b, tb, dur) {
+    var f = clamp(tb / Math.max(1, dur), 0, 1), z = 1, px = 0, py = 0;
+    switch (b && b.cam) {
+      case 'push': z = 1 + 0.12 * f; break;
+      case 'pull': z = 1.12 - 0.12 * f; break;
+      case 'pan': z = 1.08; px = (0.5 - f) * 0.05; break;
+      case 'shake': var a = Math.max(0, 1 - tb / 2.5) * 0.007; z = 1.04 + 0.02 * f; px = (Math.random() - 0.5) * a * 2; py = (Math.random() - 0.5) * a * 2; break;
+      default: z = 1;
+    }
+    return { z: z, px: px, py: py };
+  }
+  function frame(now) {
+    var dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+    var live = P.playing || P.explore;
+    S.dt = live ? dt : 0; if (live) { S.t += dt; S.tb += dt; }
+    var b = S.beat;
+    if (P.explore) { S.prog = 1; S.zoneP = 1; }
+    else if (S.chap) { var n = S.chap.beats.length; S.prog = clamp((P.bi + clamp(S.tb / Math.max(1, P.beatDur), 0, 1)) / n, 0, 1); }
+    S.flash = b && (b.cue === 'boom' || b.cue === 'bigBoom') ? Math.max(0, 1 - S.tb / 1.5) * (b.cue === 'bigBoom' ? 1 : 0.6) : 0;
+    if (P.scene) {
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / Hh, 0, 0);
+      var o = Scenes.opts(P.scene), cam = o.nocam ? { z: 1, px: 0, py: 0 } : camFor(b, S.tb, P.beatDur);
+      ctx.save();
+      ctx.translate(W / 2 + cam.px * W, Hh / 2 + cam.py * Hh); ctx.scale(cam.z, cam.z); ctx.translate(-W / 2, -Hh / 2);
+      try { Scenes.draw(P.scene, ctx, W, Hh, S); } catch (e) { if (!P.err) { P.err = true; if (global.console) console.error(e); } }
+      ctx.restore();
+    }
+    if (P.sub) updateSubs();
+    if (P.cdOn) { if (live) P.cdT += dt; cdRender(); }
+    // adapt resolution on slow devices
+    slow = dt > 0.034 ? slow + 1 : Math.max(0, slow - 2);
+    if (slow > 90 && quality > 0.55) { quality = Math.max(0.55, quality - 0.15); slow = 0; resize(); }
+    var bar = P.started ? clamp((globalIndex() + clamp(S.tb / Math.max(1, P.beatDur), 0, 1)) / totalBeats, 0, 1) : 0;
+    if (P.ended) bar = 1;
+    $('barFill').style.width = (bar * 100).toFixed(1) + '%'; $('bar').setAttribute('aria-valuenow', Math.round(bar * 100));
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- start ----------
+  function init() {
+    buildMenu(); bindUI(); resize(); Panel.init();
+    Voices.init(HAM.clipSlots.map(function (s) { return s.id; })).then(function () { Panel.renderIntro(); });
+    cdRender(); syncUI();
+    requestAnimationFrame(frame);
+  }
+  global.HAMAPP = { P: P, S: S, jump: jump, run: run, pause: pause, begin: begin, enterExplore: enterExplore };
+  init();
+})(window);
+
+</script>
+</body>
+</html>
